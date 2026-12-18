@@ -1,4 +1,5 @@
 ---
+import SpamTrap from './SpamTrap.astro';
 import { site, mainNav, companyLinks, contactHref } from '../data/site';
 const year = new Date().getFullYear();
 ---
@@ -32,8 +33,12 @@ const year = new Date().getFullYear();
       <div>
         <h2 class="site-footer__title" id="f-alerts">Property alerts</h2>
         <p>Hear about new homes to rent before they’re advertised.</p>
-        <!-- TODO: post to a Vercel function (Alto applicant registration or mailing list) -->
-        <form class="alerts" action="#" method="post" aria-labelledby="f-alerts">
+        <!-- Sign-ups are emailed to Laura (add to Alto as applicants for now) -->
+        <form class="alerts" action="/api/enquiry" method="post" aria-labelledby="f-alerts" data-enquiry
+              data-success-title="You’re on the list"
+              data-success-text="We’ll email you when new homes to rent come up.">
+          <input type="hidden" name="enquiry" value="alerts">
+          <SpamTrap />
           <label class="sr-only" for="alerts-email">Email address</label>
           <input id="alerts-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
           <button class="btn btn--gold" type="submit">Subscribe</button>

@@ -1,0 +1,40 @@
+# Where we're up to: pick back up here
+
+_Last updated 18 December 2026._
+
+## Done
+- **Pages (18):** Home, Properties (filters + location search), a property page per listing, Landlords, Tenants, About, Contact, Tenant fees, Complaints procedure, Privacy policy, 404, Enquiry sent.
+- **Design:** Concept D, responsive from 344px to 1920px. Custom accessible dropdowns, self-hosted Urbanist font, Laura's new LL logo, and LL + key favicons (navy, switching to gold in dark mode).
+- **Forms:** Contact, viewing request and property alerts all post to `api/enquiry.ts`. It sends through SMTP (her Microsoft 365 mailbox) or Resend, whichever is set in Vercel. It's tested, but **not live until the environment variables are set**.
+- **URLs:** they match her current WordPress site. The old blog posts and `/news-guides/` redirect (301) to `/landlords/` (in `vercel.json`).
+- **Repo:** github.com/bradfarrington/local-letting-expert-website, branch `main`.
+
+## Next steps, in order
+1. **Connect Vercel** (if not done): import the repo. Astro is detected automatically, so no build settings are needed.
+2. **Switch the forms on:** in Vercel → Settings → Environment Variables, set `SMTP_HOST=smtp.office365.com`, `SMTP_PORT=587`, `SMTP_USER=info@locallettingexpert.com` and `SMTP_PASS` (Brad enters the password, never in the repo or chat). Redeploy, then send a test enquiry from each form on the preview link.
+   - If SMTP fails with an authentication error, SMTP AUTH is probably off for the mailbox (turn it on in GoDaddy's Email & Office dashboard), or two-step sign-in is blocking it.
+   - Fallback: Resend (`RESEND_API_KEY` + `ENQUIRY_FROM`, plus its DNS records at GoDaddy). No code change.
+   - Microsoft is retiring password-based SMTP (final date to be announced in the second half of 2027), so plan to move to Resend before then.
+3. **Small launch extras:** a sitemap (`@astrojs/sitemap`) and `robots.txt`, a social share image, and a final accessibility and speed pass (Lighthouse).
+4. **Landlord fees page** (`/landlord-fees/`): waiting on Laura's fees. The footer already links to it, and it 404s until then.
+5. **Alto listings feed:** replace the dummy data in `getListings()` (`src/lib/listings.ts`) with the Alto Client Feed Export. Credentials go in Vercel environment variables. Rebuild on a schedule (Vercel cron → deploy hook) so listings refresh.
+6. **Go live:** Laura reviews the preview, then point `locallettingexpert.com` at Vercel (DNS at GoDaddy). **Don't touch the MX records**, because her Microsoft 365 email depends on them.
+
+## Waiting on Laura
+- [ ] Landlord fees, including VAT
+- [ ] Redress scheme name and membership number, client money protection scheme, and deposit protection scheme. These go in `compliance` in `src/data/site.ts`; pages show gold "To confirm" markers until then.
+- [ ] Tenant maintenance portal link (`maintenancePortal` in `src/data/site.ts`). "Report a repair" goes to the contact form until then.
+- [ ] Confirm the office address: **19 Kepler** (what she told Brad; now on the site) or 47 Kepler (her current site).
+- [ ] Confirm the email address: `.com` is used everywhere. Her `.co.uk` domain has no email at all.
+- [ ] Whether her current WordPress form emails her or only saves to WordPress (Avada → Forms), so nothing gets missed at switchover.
+- [ ] A portrait for the About page, and more reviews (Google).
+- [ ] Ask Alto for website feed access (datafeed ID + username/password) and whether there's a cost.
+- [ ] Read the privacy policy and complaints procedure before launch. They're a sensible starting point, not legal advice.
+- [ ] A vector version of the new logo (SVG/PDF) for print and signage. The one she sent is a 1254px JPG.
+
+## Good to know
+- **Keep the project out of iCloud folders** (Desktop/Documents). Builds there took over 5 minutes instead of 4 seconds. It lives in `~/Downloads/local-letting-expert`.
+- The dev server (`npm run dev`, http://localhost:4321) runs in the background in Astro 7: `npx astro dev stop` stops it. The device preview is at `/dev/preview/#390x844@/properties/`.
+- Forms don't send locally, because the function only runs on Vercel.
+- Three of the six dummy listings are real (Church Street, Waterfront Walk, Kingsley Road, with text and photos from her live site). The other three are made up and reuse Waterfront Walk photos.
+- The favicon without the swoosh was made with Higgsfield (Seedream 5.5, 1.5 credits). The Higgsfield balance was about 4.9 credits afterwards.

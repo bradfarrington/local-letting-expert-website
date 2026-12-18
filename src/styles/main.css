@@ -879,3 +879,23 @@ button { font: inherit; }
 /* Pages that don't end in a full-width band need space above the footer */
 .contact, .prose-section, .not-found { padding-bottom: clamp(80px, 9vw, 120px); }
 .site-footer__address { margin-top: 10px; font-style: normal; font-size: 14px; line-height: 1.6; max-width: 280px; }
+
+/* ---------- Form sending states ---------- */
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.field-error { margin-top: 6px; color: #B3261E; font-size: 14px; }
+.form [aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px #B3261E; }
+.form-status { grid-column: 1 / -1; padding: 12px 14px; border-radius: 4px; background: #FCEBEA; color: #8C1D18; font-size: 15px; }
+.form-done { padding: 28px; background: var(--white); border-left: 4px solid var(--gold); outline: none; }
+.form-done__title { color: var(--navy); font-size: 22px; font-weight: 500; }
+.form-done__text { margin-top: 6px; font-size: 16px; line-height: 1.6; }
+
+/* on dark backgrounds (viewing band, footer) */
+.cta .field-error, .site-footer .field-error { color: #FFB4AB; }
+.enquiry-form [aria-invalid="true"], .alerts [aria-invalid="true"] { border-color: #FFB4AB; }
+.cta .form-status, .site-footer .form-status { background: rgba(255, 180, 171, .14); color: #FFDAD6; }
+.cta .form-done { margin: 32px auto 0; max-width: 560px; text-align: left; background: rgba(10, 19, 34, .6); border: 1px solid rgba(255, 255, 255, .25); border-left: 4px solid var(--gold); }
+.cta .form-done__title { color: var(--white); }
+.cta .form-done__text { color: #E7E9ED; }
+.site-footer .form-done { padding: 18px 20px; background: rgba(255, 255, 255, .04); border-left: 3px solid var(--gold); }
+.site-footer .form-done__title { color: var(--white); font-size: 17px; }
+.site-footer .form-done__text { color: var(--on-navy-soft); font-size: 14px; }

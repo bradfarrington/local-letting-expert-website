@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
+import SpamTrap from '../components/SpamTrap.astro';
 import { site, osmEmbed } from '../data/site';
 
 const office = osmEmbed(site.address.lat, site.address.lng, 0.01, 0.005);
@@ -55,8 +56,10 @@ const enquiryTypes = [
 
       <div class="contact__form-wrap">
         <h2>Send us a message</h2>
-        <!-- TODO: /api/enquiry (Vercel function + email) -->
-        <form class="form" method="post" action="/api/enquiry" data-enquiry-form>
+        <form class="form" method="post" action="/api/enquiry" data-enquiry-form data-enquiry
+              data-success-title="Thank you, message sent"
+              data-success-text="We’ve got your message and will be in touch soon, usually the same day. We’ve also sent you a confirmation email.">
+          <SpamTrap />
           <div class="form__field form__field--full">
             <label for="c-type">What’s it about?</label>
             <select id="c-type" name="enquiry" required data-custom-select>

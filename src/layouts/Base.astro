@@ -11,9 +11,11 @@ interface Props {
   ogImage?: string;
   /** Preload the page's main (LCP) image */
   preloadImage?: { href: string; srcset?: string; sizes?: string };
+  /** Keep this page out of search results */
+  noindex?: boolean;
 }
 
-const { title, description, ogImage = '/assets/img/hero-living-room-1600.webp', preloadImage } = Astro.props;
+const { title, description, ogImage = '/assets/img/hero-living-room-1600.webp', preloadImage, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 const schema = {
@@ -42,6 +44,7 @@ const schema = {
   <title>{title}</title>
   <meta name="description" content={description}>
   <meta name="theme-color" content="#0A1322">
+  {noindex && <meta name="robots" content="noindex">}
   <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
   <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
@@ -70,7 +73,9 @@ const schema = {
   <Footer />
   <script>
     import { enhanceSelects } from '../scripts/custom-select';
+    import { initEnquiryForms } from '../scripts/enquiry-forms';
     enhanceSelects();
+    initEnquiryForms();
   </script>
 </body>
 </html>

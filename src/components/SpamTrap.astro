@@ -1,0 +1,9 @@
+---
+// Hidden "honeypot" field. People never see or fill it; spam bots usually do,
+// and /api/enquiry quietly drops anything that has it filled in.
+const id = `hp-${Math.random().toString(36).slice(2, 8)}`;
+---
+<div class="hp" aria-hidden="true">
+  <label for={id}>Leave this field empty</label>
+  <input id={id} name="company" type="text" tabindex="-1" autocomplete="off">
+</div>

@@ -1,6 +1,6 @@
 # Local Letting Expert — website
 
-Concept D, built with [Astro](https://astro.build) as a static site. Deployed from GitHub to Vercel. Vercel detects Astro automatically, so no settings are needed.
+Concept D, built with [Astro](https://astro.build) as a static site. **Picking this back up? Start with [NOTES.md](NOTES.md).** Deployed from GitHub to Vercel. Vercel detects Astro automatically, so no settings are needed.
 
 ## Commands
 
@@ -35,6 +35,18 @@ Breakpoints: phone base, tablet 768–1366 (split hero from 1024), desktop 1367+
 ## URLs
 
 These match the live WordPress site, so links and rankings carry over: `/properties/<slug>/`, `/landlords/`, `/tenants/`, `/about/`, `/contact-us/`, `/privacy-policy/`. The old blog posts and `/news-guides/` redirect (301) to `/landlords/`.
+
+## Forms and email
+
+The Contact form, the viewing request on each property page and the footer property alerts form all post to `api/enquiry.ts`. That's a Vercel function that sits next to the static site. It checks each submission, drops spam (hidden honeypot field plus a per-visitor rate limit), emails the enquiry to Laura with Reply-To set to the sender, and emails the sender a short acknowledgement.
+
+Set these in **Vercel → Settings → Environment Variables** (see `.env.example`):
+
+- **Her own mailbox (Microsoft 365 via GoDaddy):** `SMTP_HOST=smtp.office365.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASS`. SMTP AUTH must be enabled for the mailbox, and Microsoft is retiring password sign-in for SMTP (final removal date to be announced, second half of 2027).
+- **Or Resend:** `RESEND_API_KEY` and `ENQUIRY_FROM`, plus DNS records for the sending domain.
+- Optional: `ENQUIRY_TO` (default info@locallettingexpert.com), `ENQUIRY_AUTOREPLY=off`.
+
+The function only runs on Vercel, so locally the forms show "isn't available". Use a preview deployment to test.
 
 ## Alto listings (to do)
 

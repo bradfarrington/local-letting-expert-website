@@ -1,0 +1,48 @@
+---
+import { site, mainNav, companyLinks, contactHref } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <img src="/assets/img/logo-480.webp" width="480" height="338" loading="lazy" alt="Local Letting Expert, Laura Lockington">
+        <p>{site.strapline}</p>
+      </div>
+
+      <nav aria-labelledby="f-explore">
+        <h2 class="site-footer__title" id="f-explore">Explore</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          {mainNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          <li><a href={contactHref}>Contact</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="f-company">
+        <h2 class="site-footer__title" id="f-company">Company</h2>
+        <ul>
+          {companyLinks.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          <li><a href={site.phoneHref}>{site.phone}</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="site-footer__title" id="f-alerts">Property alerts</h2>
+        <p>Hear about new homes to rent before they’re advertised.</p>
+        <!-- TODO: post to a Vercel function (Alto applicant registration or mailing list) -->
+        <form class="alerts" action="#" method="post" aria-labelledby="f-alerts">
+          <label class="sr-only" for="alerts-email">Email address</label>
+          <input id="alerts-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
+          <button class="btn btn--gold" type="submit">Subscribe</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="site-footer__legal">
+      <span>© {year} {site.legalName} · Company No. {site.companyNo}</span>
+      <span class="site-footer__legal-links"><a href="/privacy-policy/">Privacy policy</a><a href="/terms/">Terms</a></span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,37 @@
+---
+// Concept D hero: photo + logo tab on the left, navy panel with nav on the right.
+// Stacks (photo above panel) below 1024px.
+import SiteNav from './SiteNav.astro';
+import MenuButton from './MenuButton.astro';
+---
+<header class="hero">
+  <div class="hero__media">
+    <img class="hero__photo"
+         src="/assets/img/hero-living-room-1600.webp"
+         srcset="/assets/img/hero-living-room-800.webp 800w, /assets/img/hero-living-room-1600.webp 1600w"
+         sizes="(min-width: 1024px) 54vw, 100vw"
+         width="1600" height="1200" fetchpriority="high"
+         alt="Period living room with a fireplace, navy sofa and sash window">
+
+    <a class="logo-tab" href="/" aria-label="Local Letting Expert, Laura Lockington, home">
+      <img src="/assets/img/logo-480.webp" width="480" height="338" alt="">
+    </a>
+
+    <MenuButton />
+
+    <figure class="hero__door" aria-hidden="true">
+      <img src="/assets/img/front-door-400.webp" srcset="/assets/img/front-door-400.webp 400w, /assets/img/front-door-700.webp 700w" sizes="300px" width="400" height="534" alt="" loading="lazy">
+    </figure>
+  </div>
+
+  <div class="hero__panel">
+    <SiteNav />
+
+    <div class="hero__copy">
+      <h1>Where good homes find good tenants</h1>
+      <p class="hero__lede">Fully managed lettings across Tamworth and the surrounding area, run personally by Laura Lockington.</p>
+      <a class="btn btn--gold" href="#homes">View our properties</a>
+    </div>
+    <p class="hero__aside">For landlords who want their property looked after properly, and tenants who want a team that answers the phone.</p>
+  </div>
+</header>

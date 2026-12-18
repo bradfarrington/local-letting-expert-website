@@ -1,0 +1,31 @@
+---
+// Native scroll-snap row (works without JS, swipeable); the script adds
+// the centred "active" card, arrows and dots.
+import ListingCard from './ListingCard.astro';
+import type { Listing } from '../lib/listings';
+
+interface Props {
+  listings: Listing[];
+  /** index of the card centred on load */
+  start?: number;
+}
+const { listings, start = 1 } = Astro.props;
+---
+<div class="carousel" data-carousel data-start={start}>
+  <ul class="carousel__track" role="list">
+    {listings.map((l) => <ListingCard listing={l} />)}
+  </ul>
+
+  <button class="carousel__btn carousel__btn--prev" type="button" aria-label="Previous property" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+  </button>
+  <button class="carousel__btn carousel__btn--next" type="button" aria-label="Next property" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </button>
+  <div class="carousel__dots" hidden></div>
+</div>
+
+<script>
+  import { initCarousel } from '../scripts/carousel';
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(initCarousel);
+</script>

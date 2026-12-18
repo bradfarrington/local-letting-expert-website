@@ -1,0 +1,48 @@
+---
+// Dev only: view the site at real device widths. Removed from production builds
+// (see astro.config.mjs). Usage: /dev/preview/#390x844
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Device preview</title>
+<style is:global>
+  body { margin: 0; background: #2a2f38; font: 13px system-ui; color: #fff; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
+  nav a { color: #fff; padding: 4px 10px; border: 1px solid #555; border-radius: 999px; text-decoration: none; }
+  nav a[aria-current] { background: #D4AA6E; color: #0A1322; border-color: #D4AA6E; }
+  .stage { padding: 8px; }
+  iframe { border: 0; background: #fff; transform-origin: 0 0; display: block; }
+</style>
+</head>
+<body>
+<nav id="sizes"></nav>
+<div class="stage"><iframe id="f" src="/" title="Homepage preview"></iframe></div>
+<script is:inline>
+  const sizes = [
+    ['Fold 344', 344, 882], ['S8+ 360', 360, 740], ['iPhone 12 390', 390, 844],
+    ['iPhone 14 Pro Max 430', 430, 932], ['iPad Air 820', 820, 1180],
+    ['iPad Pro 1024', 1024, 1366], ['iPad Air land. 1180', 1180, 820],
+    ['iPad Pro land. 1366', 1366, 1024], ['Desktop 1440', 1440, 900], ['Desktop 1920', 1920, 1080]
+  ];
+  const f = document.getElementById('f');
+  let w, h;
+  function apply() {
+    const m = location.hash.match(/(\d+)x(\d+)/);
+    w = m ? +m[1] : 390; h = m ? +m[2] : 844;
+    f.width = w; f.height = h;
+    document.getElementById('sizes').innerHTML = sizes.map(([n, sw, sh]) =>
+      `<a href="#${sw}x${sh}"${sw === w ? ' aria-current="page"' : ''}>${n}</a>`).join('');
+    fit();
+  }
+  function fit() {
+    const s = Math.min(1, (innerWidth - 16) / w, (innerHeight - 60) / h);
+    f.style.transform = `scale(${s})`;
+  }
+  addEventListener('resize', fit);
+  addEventListener('hashchange', apply);
+  apply();
+</script>
+</body>
+</html>

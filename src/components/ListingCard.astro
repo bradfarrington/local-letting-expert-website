@@ -1,0 +1,28 @@
+---
+import { type Listing, formatPrice, specLine } from '../lib/listings';
+
+interface Props {
+  listing: Listing;
+  /** sizes attribute for the photo */
+  sizes?: string;
+}
+const { listing: l, sizes = '(min-width: 768px) 460px, 80vw' } = Astro.props;
+---
+<li class="listing">
+  <a class="listing__link" href={`/properties/${l.slug}/`}>
+    <div class="listing__head">
+      <h3 class="listing__street">{l.title}</h3>
+      <p class="listing__summary">{l.summary}</p>
+    </div>
+    <img class="listing__img"
+         src={`${l.photo.base}-960.webp`}
+         srcset={`${l.photo.base}-500.webp 500w, ${l.photo.base}-960.webp 960w`}
+         sizes={sizes}
+         width={l.photo.width} height={l.photo.height}
+         loading="lazy" alt={l.photo.alt}>
+    <div class="listing__foot">
+      <span class="listing__price">{formatPrice(l)} <small>{l.priceQualifier}</small></span>
+      <span class="listing__spec">{specLine(l)}</span>
+    </div>
+  </a>
+</li>

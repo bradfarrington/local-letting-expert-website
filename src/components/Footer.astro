@@ -8,6 +8,7 @@ const year = new Date().getFullYear();
       <div class="site-footer__brand">
         <img src="/assets/img/logo-480.webp" width="480" height="338" loading="lazy" alt="Local Letting Expert, Laura Lockington">
         <p>{site.strapline}</p>
+        <address class="site-footer__address">{site.address.lines.join(', ')}, {site.address.postcode}</address>
       </div>
 
       <nav aria-labelledby="f-explore">

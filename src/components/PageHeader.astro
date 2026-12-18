@@ -6,10 +6,13 @@ import MenuButton from './MenuButton.astro';
 interface Props {
   title: string;
   lede?: string;
+  /** Extra navy below the title for something that breaks out of it:
+   *  'search' (filter bar, all sizes) or 'media' (intro photo, tablet+) */
+  overlap?: 'search' | 'media';
 }
-const { title, lede } = Astro.props;
+const { title, lede, overlap } = Astro.props;
 ---
-<header class="page-header">
+<header class:list={['page-header', overlap && `page-header--${overlap}`]}>
   <div class="wrap page-header__bar">
     <a class="page-header__logo" href="/" aria-label="Local Letting Expert, Laura Lockington, home">
       <img src="/assets/img/logo-480.webp" width="480" height="338" alt="">

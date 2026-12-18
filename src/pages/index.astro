@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import HomeHero from '../components/HomeHero.astro';
 import HomesCarousel from '../components/HomesCarousel.astro';
 import CtaBand from '../components/CtaBand.astro';
+import ValuationPanel from '../components/ValuationPanel.astro';
 import { getLatestListings } from '../lib/listings';
 import { site, contactHref } from '../data/site';
 
@@ -87,24 +88,7 @@ const listings = await getLatestListings(6);
   </section>
 
   <!-- PANEL: VALUATION -->
-  <section class="panel-section panel-section--second" aria-labelledby="valuation-title">
-    <div class="wrap">
-      <div class="panel panel--image-right">
-        <div class="panel__text">
-          <h2 id="valuation-title">What could your property rent for?</h2>
-          <p>Book a free, no-obligation valuation. Laura will visit, talk through what you want from letting, and give you an honest figure based on local demand.</p>
-          <a class="btn btn--gold" href={`${contactHref}?enquiry=valuation`}>Book a valuation</a>
-        </div>
-        <div class="panel__single">
-          <img src="/assets/img/autumn-street-1000.webp"
-               srcset="/assets/img/autumn-street-600.webp 600w, /assets/img/autumn-street-1000.webp 1000w"
-               sizes="(min-width: 1024px) 420px, 100vw"
-               width="1000" height="750" loading="lazy"
-               alt="Tree-lined street of red-brick Edwardian houses in autumn">
-        </div>
-      </div>
-    </div>
-  </section>
+  <ValuationPanel />
 
   <!-- CTA BAND -->
   <CtaBand title="Let’s talk about your property">

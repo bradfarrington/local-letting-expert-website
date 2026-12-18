@@ -11,7 +11,20 @@ export const site = {
   email: 'info@locallettingexpert.com',
   area: 'Tamworth',
   strapline: 'Fully managed lettings across Tamworth and the surrounding area.',
+  address: {
+    lines: ['47 Kepler', 'Lichfield Road Industrial Estate', 'Tamworth'],
+    postcode: 'B79 7XE',
+    lat: 52.644686,
+    lng: -1.717074,
+  },
+  // TODO (Laura): link to the tenant maintenance portal (Fixflo or similar)
+  maintenancePortal: '',
 };
+
+export const osmEmbed = (lat: number, lng: number, dLng = 0.012, dLat = 0.006) => ({
+  src: `https://www.openstreetmap.org/export/embed.html?bbox=${lng - dLng},${lat - dLat},${lng + dLng},${lat + dLat}&layer=mapnik&marker=${lat},${lng}`,
+  link: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`,
+});
 
 // Paths match the live WordPress site so existing links and rankings carry over.
 export const mainNav = [

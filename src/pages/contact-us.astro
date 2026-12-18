@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, osmEmbed } from '../data/site';
+
+const office = osmEmbed(site.address.lat, site.address.lng, 0.01, 0.005);
+
+// Values match the ?enquiry= links used around the site.
+const enquiryTypes = [
+  { value: 'valuation', label: 'Book a free rental valuation' },
+  { value: 'landlord', label: 'I’m a landlord with a question' },
+  { value: 'tenant', label: 'I’m looking for a home to rent' },
+  { value: 'repair', label: 'I’m a tenant reporting a repair' },
+  { value: 'other', label: 'Something else' },
+];
+---
+<Base
+  title="Contact us | Local Letting Expert, Tamworth"
+  description={`Call ${site.phone}, email ${site.email} or send us a message. Local Letting Expert, ${site.address.lines.join(', ')}, ${site.address.postcode}.`}
+>
+  <PageHeader
+    slot="header"
+    title="Get in touch"
+    lede="Call, email or send us a message. We usually reply the same day."
+  />
+
+  <section class="contact" aria-label="Contact details and form">
+    <div class="wrap contact__inner">
+      <div class="contact__details">
+        <h2 class="sr-only">Contact details</h2>
+        <dl>
+          <div>
+            <dt>Phone</dt>
+            <dd><a class="contact__big" href={site.phoneHref}>{site.phone}</a></dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd><a class="contact__big contact__big--email" href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+          <div>
+            <dt>Office</dt>
+            <dd>
+              <address>
+                {site.address.lines.map((line) => <>{line}<br /></>)}
+                {site.address.postcode}
+              </address>
+            </dd>
+          </div>
+        </dl>
+        <div class="contact__map">
+          <iframe src={office.src} title="Map showing the Local Letting Expert office in Tamworth" loading="lazy"></iframe>
+        </div>
+        <p><a class="text-link text-link--dark" href={office.link} rel="noopener">Open in a larger map</a></p>
+      </div>
+
+      <div class="contact__form-wrap">
+        <h2>Send us a message</h2>
+        <!-- TODO: /api/enquiry (Vercel function + email) -->
+        <form class="form" method="post" action="/api/enquiry" data-enquiry-form>
+          <div class="form__field form__field--full">
+            <label for="c-type">What’s it about?</label>
+            <select id="c-type" name="enquiry" required>
+              <option value="" disabled selected>Choose one</option>
+              {enquiryTypes.map((t) => <option value={t.value}>{t.label}</option>)}
+            </select>
+          </div>
+          <div class="form__field">
+            <label for="c-name">Name</label>
+            <input id="c-name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="form__field">
+            <label for="c-phone">Phone</label>
+            <input id="c-phone" name="phone" type="tel" autocomplete="tel">
+          </div>
+          <div class="form__field form__field--full">
+            <label for="c-email">Email</label>
+            <input id="c-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="form__field form__field--full" data-show-for="valuation repair">
+            <label for="c-address">Property address <span>(for valuations and repairs)</span></label>
+            <input id="c-address" name="property" type="text" autocomplete="street-address">
+          </div>
+          <div class="form__field form__field--full">
+            <label for="c-message">Message</label>
+            <textarea id="c-message" name="message" rows="6" required></textarea>
+          </div>
+          <p class="form__note form__field--full">We’ll only use your details to reply to your enquiry. See our <a href="/privacy-policy/">privacy policy</a>.</p>
+          <button class="btn btn--gold form__submit" type="submit">Send message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Preselect the enquiry type from ?enquiry=valuation etc., and only show
+  // the property address field when it's relevant.
+  const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
+  const type = form?.querySelector<HTMLSelectElement>('select[name="enquiry"]');
+  if (form && type) {
+    const wanted = new URLSearchParams(location.search).get('enquiry');
+    if (wanted && [...type.options].some((o) => o.value === wanted)) type.value = wanted;
+
+    const conditional = form.querySelectorAll<HTMLElement>('[data-show-for]');
+    const sync = () => {
+      conditional.forEach((el) => {
+        el.hidden = !(el.dataset.showFor ?? '').split(' ').includes(type.value);
+      });
+    };
+    type.addEventListener('change', sync);
+    sync();
+  }
+</script>

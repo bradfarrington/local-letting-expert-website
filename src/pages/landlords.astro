@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ValuationPanel from '../components/ValuationPanel.astro';
+import Quote from '../components/Quote.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site, contactHref } from '../data/site';
+
+// Copy adapted from the live site's Landlords page.
+const approach = [
+  {
+    title: 'Tenant matching',
+    text: 'We take the time to understand what you’re looking for in a tenant, then use our local insight and careful vetting to find the right match, not just a quick one.',
+  },
+  {
+    title: 'Ongoing property care',
+    text: 'Quarterly inspections with detailed feedback, so you always know your property is being looked after, and any issues are dealt with quickly.',
+  },
+  {
+    title: 'Financial clarity',
+    text: 'A detailed monthly statement showing rent received, fees and maintenance costs, so you’re never left wondering where things stand.',
+  },
+];
+
+const extras = [
+  {
+    title: 'Online maintenance portal',
+    text: 'Tenants can report issues day or night, and you can follow every job in real time.',
+  },
+  {
+    title: 'Rent protection cover',
+    text: 'Optional rent guarantee insurance for extra peace of mind if rent is missed or falls into arrears.',
+  },
+  {
+    title: 'Hands-on local support',
+    text: 'We’re based in Tamworth and never far away, which means faster responses and a genuinely personal service.',
+  },
+];
+---
+<Base
+  title="Landlords | Fully managed lettings in Tamworth | Local Letting Expert"
+  description="Fully managed lettings for landlords in Tamworth and the surrounding area: tenant matching, quarterly inspections, monthly statements and a 24/7 maintenance portal."
+>
+  <PageHeader
+    slot="header"
+    overlap="media"
+    title="Lettings built around you"
+    lede="Whether you’re letting one property or managing a portfolio, we take the stress out of letting while keeping you fully in control."
+  />
+
+  <!-- INTRO -->
+  <section class="intro intro--overlap" aria-labelledby="ll-intro">
+    <div class="wrap">
+      <div class="intro__row">
+        <div class="intro__text">
+          <h2 id="ll-intro">Every landlord is different, so we don’t do one-size-fits-all.</h2>
+          <p>From finding the right tenants to compliance, inspections and day-to-day management, we’ll support you at every step. We’re local, and we’re landlords ourselves, so we know exactly what matters.</p>
+          <a class="btn btn--gold" href={`${contactHref}?enquiry=valuation`}>Book a free valuation</a>
+        </div>
+        <img class="intro__img intro__img--tall"
+             src="/assets/img/signing-tenancy-1000.webp"
+             srcset="/assets/img/signing-tenancy-600.webp 600w, /assets/img/signing-tenancy-1000.webp 1000w"
+             sizes="(min-width: 1024px) 420px, 100vw"
+             width="1000" height="966" loading="lazy"
+             alt="Tenant signing a tenancy agreement on a kitchen worktop, with a set of keys beside it">
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH -->
+  <section class="pointlist" aria-labelledby="ll-approach">
+    <div class="wrap pointlist__inner">
+      <div class="pointlist__head">
+        <h2 id="ll-approach">Straightforward, reliable and built around you</h2>
+        <p>How we look after your property and your tenants, from the first viewing onwards.</p>
+      </div>
+      <div class="pointlist__items">
+        {approach.map((a) => (
+          <div class="pointlist__item">
+            <h3>{a.title}</h3>
+            <p>{a.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- EXTRAS PANEL -->
+  <section class="panel-section panel-section--first" aria-labelledby="ll-extras">
+    <div class="wrap">
+      <div class="panel panel--images-left">
+        <div class="panel__images">
+          <img src="/assets/img/keys-model-house-1000.webp"
+               srcset="/assets/img/keys-model-house-600.webp 600w, /assets/img/keys-model-house-1000.webp 1000w"
+               sizes="(min-width: 1024px) 300px, 50vw" width="1000" height="666" loading="lazy"
+               alt="Hand holding a set of house keys next to a small model house">
+          <img src="/assets/img/townhouse-dusk-900.webp"
+               srcset="/assets/img/townhouse-dusk-500.webp 500w, /assets/img/townhouse-dusk-900.webp 900w"
+               sizes="(min-width: 1024px) 300px, 50vw" width="900" height="506" loading="lazy"
+               alt="Victorian red-brick townhouse at dusk">
+        </div>
+        <div class="panel__text">
+          <h2 id="ll-extras">What you need, when you need it</h2>
+          <dl class="panel-list">
+            {extras.map((e) => <div><dt>{e.title}</dt><dd>{e.text}</dd></div>)}
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Quote
+    quote="As a first-time landlord, I wasn’t sure where to start. But the team at Local Letting Expert took care of everything, from finding tenants to managing repairs. Couldn’t ask for better support!"
+    name="Michael H."
+    detail="First-time landlord, Tamworth"
+  />
+
+  <!-- FEES (legally required to be easy to find) -->
+  <section class="notice-band" aria-labelledby="ll-fees">
+    <div class="wrap">
+      <div class="notice">
+        <div>
+          <h2 id="ll-fees">Our fees, in full</h2>
+          <p>We publish our landlord fees, including VAT, alongside our redress scheme and client money protection details. No surprises later on.</p>
+        </div>
+        <a class="text-link text-link--dark" href="/landlord-fees/">See landlord fees</a>
+      </div>
+    </div>
+  </section>
+
+  <ValuationPanel />
+
+  <CtaBand title="Let’s talk about your property">
+    <p>Call Laura on <a href={site.phoneHref}>{site.phone}</a> or send us a message. We usually reply the same day.</p>
+    <a class="btn btn--gold" href={contactHref}>Get in touch</a>
+  </CtaBand>
+</Base>

@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PropertyCard from '../components/PropertyCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getLatestListings } from '../lib/listings';
+import { site, contactHref } from '../data/site';
+
+const homes = await getLatestListings(3);
+
+// Copy adapted from the live site's Tenants page.
+const expect = [
+  {
+    title: 'Easy maintenance reporting',
+    text: 'Report a problem at any time through our maintenance portal and follow its progress, with no need to chase by phone or email.',
+  },
+  {
+    title: 'Regular property checks',
+    text: 'We check our homes regularly to make sure yours stays safe, comfortable and well maintained.',
+  },
+  {
+    title: 'A friendly local team',
+    text: 'We’re based right here in Tamworth, so you get quick responses, face-to-face help and people who are easy to talk to.',
+  },
+];
+
+const care = [
+  {
+    title: 'Clear tenancy agreements',
+    text: 'We walk you through everything up front, so you always know what’s expected of you, and of us.',
+  },
+  {
+    title: 'Straight answers, fast',
+    text: 'Call, email or use the portal and you’ll get a friendly, straightforward reply quickly.',
+  },
+  {
+    title: 'Respect for your home',
+    text: 'We treat tenants fairly and respectfully, and work hard to make sure you feel at home.',
+  },
+];
+
+const repairHref = site.maintenancePortal || `${contactHref}?enquiry=repair`;
+---
+<Base
+  title="Tenants | Renting with Local Letting Expert in Tamworth"
+  description="Renting with Local Letting Expert: clear tenancy agreements, a 24/7 maintenance portal, regular property checks and a friendly local team in Tamworth."
+>
+  <PageHeader
+    slot="header"
+    overlap="media"
+    title="Renting made simple"
+    lede="From your first viewing to the day you move out, we’re here to make renting as smooth and stress-free as possible."
+  />
+
+  <!-- INTRO -->
+  <section class="intro intro--overlap" aria-labelledby="tn-intro">
+    <div class="wrap">
+      <div class="intro__row">
+        <div class="intro__text">
+          <h2 id="tn-intro">Good service isn’t only for landlords.</h2>
+          <p>Whether it’s your first rented home or you’re moving within Tamworth, you’ll get clear communication, fast repairs and a team who genuinely care how you’re getting on.</p>
+          <a class="btn btn--gold" href="/properties/">See homes to rent</a>
+        </div>
+        <img class="intro__img"
+             src="/assets/img/couple-sofa-boxes-1000.webp"
+             srcset="/assets/img/couple-sofa-boxes-600.webp 600w, /assets/img/couple-sofa-boxes-1000.webp 1000w"
+             sizes="(min-width: 1024px) 420px, 100vw"
+             width="1000" height="666" loading="lazy"
+             alt="Couple relaxing on a sofa surrounded by moving boxes">
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT TO EXPECT -->
+  <section class="cols3-section" aria-labelledby="tn-expect">
+    <div class="wrap">
+      <h2 id="tn-expect" class="section-title">What you can expect from us</h2>
+      <div class="cols3">
+        {expect.map((e) => (
+          <div>
+            <h3>{e.title}</h3>
+            <p>{e.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- REPAIRS PANEL -->
+  <section class="panel-section panel-section--second" aria-labelledby="tn-repairs">
+    <div class="wrap">
+      <div class="panel panel--image-right">
+        <div class="panel__text">
+          <h2 id="tn-repairs">Already renting with us?</h2>
+          <p>Report a repair through our maintenance portal at any time, and track updates as it’s sorted. If it’s urgent, call us on <a class="inline-link" href={site.phoneHref}>{site.phone}</a>.</p>
+          <a class="btn btn--gold" href={repairHref}>Report a repair</a>
+        </div>
+        <div class="panel__single">
+          <img src="/assets/img/front-door-700.webp"
+               srcset="/assets/img/front-door-400.webp 400w, /assets/img/front-door-700.webp 700w"
+               sizes="(min-width: 1024px) 420px, 100vw"
+               width="700" height="934" loading="lazy"
+               alt="Navy front door with brass knocker between two bay trees">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOOKING AFTER YOU -->
+  <section class="pointlist" aria-labelledby="tn-care">
+    <div class="wrap pointlist__inner">
+      <div class="pointlist__head">
+        <h2 id="tn-care">Looking after you, every step of the way</h2>
+        <p>We only charge tenants what the law allows. <a class="inline-link inline-link--dark" href="/tenant-fees/">See our tenant fees</a>.</p>
+      </div>
+      <div class="pointlist__items">
+        {care.map((c) => (
+          <div class="pointlist__item">
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- HOMES -->
+  {homes.length > 0 && (
+    <section class="more-homes" aria-labelledby="tn-homes">
+      <div class="wrap">
+        <h2 id="tn-homes">Homes available now</h2>
+        <ul class="results" role="list">
+          {homes.map((h) => <PropertyCard listing={h} />)}
+        </ul>
+        <p class="more-homes__all"><a class="text-link text-link--dark" href="/properties/">See all properties</a></p>
+      </div>
+    </section>
+  )}
+
+  <CtaBand title="Can’t see the right home?">
+    <p>Tell us what you’re looking for and we’ll let you know as soon as something comes up, often before it’s advertised.</p>
+    <a class="btn btn--gold" href={`${contactHref}?enquiry=tenant`}>Tell us what you need</a>
+  </CtaBand>
+</Base>

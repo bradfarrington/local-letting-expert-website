@@ -7,7 +7,7 @@ import Gallery from '../../components/Gallery.astro';
 import {
   getListings, type Listing, formatPrice, qualifierLong, gbp, availability, photoSrc, photoSrcset,
 } from '../../lib/listings';
-import { site } from '../../data/site';
+import { site, osmEmbed } from '../../data/site';
 
 export async function getStaticPaths() {
   const listings = await getListings();
@@ -53,12 +53,7 @@ const facts = [
 ].filter(Boolean) as { value: string | number; label: string }[];
 
 // OpenStreetMap embed (no cookies, no API key)
-const map = l.lat && l.lng
-  ? {
-      src: `https://www.openstreetmap.org/export/embed.html?bbox=${l.lng - 0.012},${l.lat - 0.006},${l.lng + 0.012},${l.lat + 0.006}&layer=mapnik&marker=${l.lat},${l.lng}`,
-      link: `https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=16/${l.lat}/${l.lng}`,
-    }
-  : null;
+const map = l.lat && l.lng ? osmEmbed(l.lat, l.lng) : null;
 
 const schema = {
   '@context': 'https://schema.org',

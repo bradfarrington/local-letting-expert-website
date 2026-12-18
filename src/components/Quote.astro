@@ -1,0 +1,16 @@
+---
+// Large client quote. Michael H. is the only review on the live site so far:
+// add more (Google reviews) when Laura sends them.
+interface Props {
+  quote: string;
+  name: string;
+  detail: string;
+}
+const { quote, name, detail } = Astro.props;
+---
+<section class="quote" aria-label="What our clients say">
+  <figure class="wrap quote__inner">
+    <blockquote><p>{quote}</p></blockquote>
+    <figcaption><strong>{name}</strong> {detail}</figcaption>
+  </figure>
+</section>

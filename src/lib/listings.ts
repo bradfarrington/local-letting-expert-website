@@ -93,11 +93,9 @@ export function getListings(): Promise<Listing[]> {
 async function loadListings(): Promise<Listing[]> {
   const creds = altoCredentials();
   if (!creds) {
-    if (process.env.VERCEL_ENV === 'production') {
-      // Never publish the dummy listings to the live site.
-      throw new Error('Alto credentials are missing: set ALTO_DATAFEED_ID, ALTO_USERNAME and ALTO_PASSWORD.');
-    }
-    console.warn('[listings] No Alto credentials, so using the dummy listings.');
+    // Until the Alto details are set in Vercel, every build (production
+    // included) uses the dummy listings. Set them before go-live (NOTES.md).
+    console.warn('[listings] No Alto credentials, so using the DUMMY listings.');
     return [...dummyListings];
   }
   // If the feed fails the build fails too, and Vercel keeps the last good version live.

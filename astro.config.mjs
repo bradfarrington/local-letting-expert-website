@@ -18,4 +18,13 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   integrations: [dropDevPages],
+  // Listing photos from the Alto feed are downloaded and resized at build time.
+  image: {
+    remotePatterns: [
+      { protocol: 'https', hostname: '**.portalimages.com' },
+      { protocol: 'https', hostname: 'alto-live.s3.amazonaws.com' },
+      { protocol: 'https', hostname: '**.vebra.com' },
+      { protocol: 'https', hostname: '**.jupix.co.uk' },
+    ],
+  },
 });

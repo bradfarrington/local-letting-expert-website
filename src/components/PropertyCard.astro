@@ -2,7 +2,7 @@
 // Grid card for the properties page and "more homes".
 // data-* attributes drive the client-side filters.
 import {
-  type Listing, formatPrice, specLine, availability, monthlyRent, photoSrc, photoSrcset,
+  type Listing, formatPrice, specLine, availability, statusLabel, monthlyRent, photoSrc, photoSrcset,
 } from '../lib/listings';
 
 interface Props {
@@ -21,7 +21,7 @@ const sizes = variant === 'row' ? '180px' : '(min-width: 1024px) 380px, (min-wid
     <div class="pcard__media">
       <img src={photoSrc(cover, 640)} srcset={photoSrcset(cover)} sizes={sizes}
            width={cover.width} height={cover.height} loading="lazy" alt={cover.alt}>
-      {l.status === 'let-agreed' && <span class="pcard__badge">Let agreed</span>}
+      {l.status === 'let-agreed' && <span class="pcard__badge">{statusLabel(l)}</span>}
     </div>
     <div class="pcard__body">
       <h3 class="pcard__title">{l.title}</h3>

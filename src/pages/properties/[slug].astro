@@ -6,7 +6,7 @@ import PropertyCard from '../../components/PropertyCard.astro';
 import Gallery from '../../components/Gallery.astro';
 import SpamTrap from '../../components/SpamTrap.astro';
 import {
-  getListings, type Listing, formatPrice, qualifierLong, gbp, availability, photoSrc, photoSrcset,
+  getListings, type Listing, formatPrice, qualifierLong, gbp, availability, statusLabel, photoSrc, photoSrcset,
 } from '../../lib/listings';
 import { site, osmEmbed } from '../../data/site';
 
@@ -33,7 +33,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const specRows = [
   [
     l.type === 'room' ? 'Single room' : plural(l.beds, 'bedroom'),
-    l.baths === null ? 'shared bathroom' : plural(l.baths, 'bathroom'),
+    l.baths === null ? 'shared bathroom' : l.baths ? plural(l.baths, 'bathroom') : null,
     l.receptions ? plural(l.receptions, 'reception') : null,
   ],
   [
@@ -45,7 +45,7 @@ const specRows = [
 
 const facts = [
   { value: l.beds, label: l.type === 'room' ? 'Single room' : l.beds === 1 ? 'Bedroom' : 'Bedrooms' },
-  l.baths === null ? { value: '—', label: 'Shared bathroom' } : { value: l.baths, label: l.baths === 1 ? 'Bathroom' : 'Bathrooms' },
+  l.baths === null ? { value: '—', label: 'Shared bathroom' } : l.baths ? { value: l.baths, label: l.baths === 1 ? 'Bathroom' : 'Bathrooms' } : null,
   l.receptions ? { value: l.receptions, label: l.receptions === 1 ? 'Reception room' : 'Reception rooms' } : null,
   l.sqft ? { value: l.sqft.toLocaleString('en-GB'), label: 'Square feet' } : null,
   l.epc ? { value: l.epc, label: 'EPC rating' } : null,
@@ -80,7 +80,7 @@ const schema = {
 >
   <SplitHero slot="header" photo={img(cover)} float={second ? img(second) : undefined} align="left">
     <a class="back-link" href="/properties/">← All properties</a>
-    {letAgreed && <p class="status-pill">Let agreed</p>}
+    {letAgreed && <p class="status-pill">{statusLabel(l)}</p>}
     <h1>{l.street}, {l.town} {outward}</h1>
     <p class="hero__price">{formatPrice(l)} <span>{qualifierLong(l)}</span></p>
     <p class="hero__terms">{[l.deposit ? `Deposit ${gbp(l.deposit)}` : null, availability(l)].filter(Boolean).join(' · ')}</p>
@@ -109,6 +109,33 @@ const schema = {
       <dl class="facts">
         {facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
       </dl>
+
+      {(l.floorplans || l.documents) && (
+        <ul class="docs" role="list">
+          {l.floorplans?.map((f) => (
+            <li><a class="text-link text-link--dark" href={photoSrc(f)}>{l.floorplans!.length > 1 ? f.alt : 'Floorplan'}</a></li>
+          ))}
+          {l.documents?.map((d) => (
+            <li><a class="text-link text-link--dark" href={d.url} rel="noopener">{d.label}</a></li>
+          ))}
+        </ul>
+      )}
+
+      {l.rooms && (
+        <div class="rooms">
+          <h3>Room by room</h3>
+          <dl>
+            {l.rooms.map((r) => (
+              <div>
+                <dt>{r.name}{r.size && <span>{r.size}</span>}</dt>
+                {r.text && <dd>{r.text}</dd>}
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      {l.feesNote && <p class="fees-note">{l.feesNote} <a class="text-link text-link--dark" href="/tenant-fees/">Tenant fees</a></p>}
     </div>
   </section>
 

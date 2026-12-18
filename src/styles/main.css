@@ -556,6 +556,16 @@ button { font: inherit; }
 .facts dd { margin: 0; color: var(--navy); font-size: 40px; font-weight: 300; line-height: 1; }
 .facts dt { margin-top: 8px; font-size: 14px; color: var(--muted); }
 
+.docs { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px 32px; font-size: 16px; }
+.rooms { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); max-width: 760px; }
+.rooms h3 { color: var(--navy); font-size: 24px; font-weight: 500; }
+.rooms dl { margin: 8px 0 0; }
+.rooms dl div { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.rooms dt { color: var(--navy); font-weight: 600; font-size: 17px; }
+.rooms dt span { margin-left: 12px; font-weight: 400; font-size: 15px; color: var(--muted); }
+.rooms dd { margin: 6px 0 0; font-size: 16px; line-height: 1.65; }
+.fees-note { margin-top: 32px; max-width: 760px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+
 .feature-list { margin-top: 24px; display: grid; gap: 12px 28px; }
 .feature-list li { display: flex; gap: 10px; color: #E7E9ED; font-size: 16px; line-height: 1.45; }
 .feature-list svg { flex: 0 0 auto; margin-top: 2px; color: var(--gold); }

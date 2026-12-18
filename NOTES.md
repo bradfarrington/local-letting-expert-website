@@ -17,7 +17,12 @@ _Last updated 18 December 2026._
    - Microsoft is retiring password-based SMTP (final date to be announced in the second half of 2027), so plan to move to Resend before then.
 3. **Small launch extras:** a sitemap (`@astrojs/sitemap`) and `robots.txt`, a social share image, and a final accessibility and speed pass (Lighthouse).
 4. **Landlord fees page** (`/landlord-fees/`): waiting on Laura's fees. The footer already links to it, and it 404s until then.
-5. **Alto listings feed:** replace the dummy data in `getListings()` (`src/lib/listings.ts`) with the Alto Client Feed Export. Credentials go in Vercel environment variables. Rebuild on a schedule (Vercel cron → deploy hook) so listings refresh.
+5. **Alto listings feed:** built on the `alto-feed` branch, waiting on credentials from Alto.
+   - `src/lib/alto.ts` reads the Alto Client Feed Export API (v13, XML). `getListings()` uses it when `ALTO_DATAFEED_ID`, `ALTO_USERNAME` and `ALTO_PASSWORD` are set. It downloads and resizes photos at build time, and shows rooms, floorplans, documents and the fees note on property pages. Statuses: To let shows; Under offer, Reserved and Let agreed get a badge; Let and Not marketed are hidden.
+   - Tested against a mock feed only. Next: put the three details in `.env` (gitignored), run `npm run build` and check the listings. Then add them in Vercel and merge `alto-feed` into `main`.
+   - Production builds refuse to run without the credentials (so dummy listings can never go live). Preview builds fall back to the dummy data.
+   - Alto tokens last an hour and must be reused, so the token is cached in `node_modules/.cache/alto/`.
+   - Still to do: rebuild on a schedule so listings refresh (Vercel cron → deploy hook; check the Vercel plan, because Hobby only allows daily crons).
 6. **Go live:** Laura reviews the preview, then point `locallettingexpert.com` at Vercel (DNS at GoDaddy). **Don't touch the MX records**, because her Microsoft 365 email depends on them.
 
 ## Waiting on Laura
@@ -28,7 +33,8 @@ _Last updated 18 December 2026._
 - [ ] Confirm the email address: `.com` is used everywhere. Her `.co.uk` domain has no email at all.
 - [ ] Whether her current WordPress form emails her or only saves to WordPress (Avada → Forms), so nothing gets missed at switchover.
 - [ ] A portrait for the About page, and more reviews (Google).
-- [ ] Ask Alto for website feed access (datafeed ID + username/password) and whether there's a cost.
+- [x] Ask Alto for website feed access: requested 18 Dec 2026 through the Alto support chatbot (API XML feed, details to Brad as website provider). Waiting for Alto to reply. Another route is the "API Agreement" set-up form in Laura's Alto hub (link in her onboarding email, or ask projects@altosoftware.co.uk).
+- [ ] Ask Alto whether the feed costs anything.
 - [ ] Read the privacy policy and complaints procedure before launch. They're a sensible starting point, not legal advice.
 - [ ] A vector version of the new logo (SVG/PDF) for print and signage. The one she sent is a 1254px JPG.
 

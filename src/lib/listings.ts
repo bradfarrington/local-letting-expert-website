@@ -1,18 +1,30 @@
 // The one place the site gets its property listings from.
 //
-// For now it returns dummy data. When the Alto feed credentials arrive,
-// fetch and map the feed in getListings() (credentials in Vercel env vars)
-// and every page that lists properties keeps working unchanged.
+// With the Alto credentials set (ALTO_DATAFEED_ID, ALTO_USERNAME,
+// ALTO_PASSWORD), listings come from Laura's Alto feed at build time and the
+// photos are downloaded and resized into the build. Without them (local work),
+// it falls back to the dummy listings.
 
+import { getImage, inferRemoteSize } from 'astro:assets';
 import { dummyListings } from '../data/dummy-listings';
+import { altoCredentials, fetchAltoListings, type AltoFile } from './alto';
 
 export interface Photo {
-  /** path without the size suffix, e.g. /assets/img/listings/<slug>/1 */
-  base: string;
+  /** local photos: path without the size suffix, e.g. /assets/img/listings/<slug>/1 */
+  base?: string;
+  /** feed photos: optimised image URLs at each size */
+  urls?: { 640: string; 1280: string };
   /** original pixel size (the largest file is min(1280, width) wide) */
   width: number;
   height: number;
   alt: string;
+}
+
+export interface Room {
+  name: string;
+  /** e.g. "3.20m x 2.90m (10'6\" x 9'6\")" */
+  size?: string;
+  text?: string;
 }
 
 export type PropertyType = 'room' | 'bedsit' | 'flat' | 'house';
@@ -31,13 +43,20 @@ export interface Listing {
   headline: string;
   description: string[];
   features: string[];
+  /** room-by-room details, if Alto has them */
+  rooms?: Room[];
+  /** links such as a virtual tour, brochure or EPC */
+  documents?: { label: string; url: string }[];
+  floorplans?: Photo[];
+  /** fees or other material information text from Alto */
+  feesNote?: string;
   type: PropertyType;
   price: number;
   priceQualifier: 'pw' | 'pcm';
   deposit?: number;
   beds: number;
-  /** null for a shared bathroom */
-  baths: number | null;
+  /** null for a shared bathroom, undefined if not known */
+  baths?: number | null;
   receptions?: number;
   sqft?: number;
   epc?: string;
@@ -48,6 +67,8 @@ export interface Listing {
   /** One extra spec for cards, e.g. "parking" */
   extra?: string;
   status: 'to-let' | 'let-agreed';
+  /** label for a listing that isn't available, e.g. "Under offer" (default "Let agreed") */
+  statusLabel?: string;
   /** ISO date the listing went live (for "newest" sorting) */
   listedAt: string;
   lat?: number;
@@ -55,8 +76,68 @@ export interface Listing {
   photos: Photo[];
 }
 
-export async function getListings(): Promise<Listing[]> {
-  return [...dummyListings].sort((a, b) => b.listedAt.localeCompare(a.listedAt));
+// Every page calls getListings(); fetch the feed once per build (and at most
+// every 10 minutes in the dev server).
+let cache: { at: number; listings: Promise<Listing[]> } | null = null;
+const CACHE_MS = 10 * 60 * 1000;
+
+export function getListings(): Promise<Listing[]> {
+  if (!cache || (import.meta.env.DEV && Date.now() - cache.at > CACHE_MS)) {
+    const listings = loadListings().then((all) => all.sort((a, b) => b.listedAt.localeCompare(a.listedAt)));
+    listings.catch(() => (cache = null)); // don't cache a failure
+    cache = { at: Date.now(), listings };
+  }
+  return cache.listings;
+}
+
+async function loadListings(): Promise<Listing[]> {
+  const creds = altoCredentials();
+  if (!creds) {
+    if (process.env.VERCEL_ENV === 'production') {
+      // Never publish the dummy listings to the live site.
+      throw new Error('Alto credentials are missing: set ALTO_DATAFEED_ID, ALTO_USERNAME and ALTO_PASSWORD.');
+    }
+    console.warn('[listings] No Alto credentials, so using the dummy listings.');
+    return [...dummyListings];
+  }
+  // If the feed fails the build fails too, and Vercel keeps the last good version live.
+  const feed = await fetchAltoListings(creds);
+  return Promise.all(
+    feed.map(async ({ photoFiles, floorplanFiles, altoId: _id, ...l }) => {
+      const photos = await toPhotos(photoFiles, (i) => `${l.title}, photo ${i + 1}`);
+      const floorplans = await toPhotos(floorplanFiles, (i) => `Floorplan of ${l.title}${floorplanFiles.length > 1 ? ` (${i + 1})` : ''}`);
+      return { ...l, photos, floorplans: floorplans.length ? floorplans : undefined };
+    }),
+  );
+}
+
+/** Captions Alto adds by default ("Photo 1", "Image 3", file names) aren't useful alt text. */
+const usefulCaption = (c: string) => c && !/^(photo|image|picture|img)?[\s_-]*\d*(\.\w+)?$/i.test(c) && !/\.(jpe?g|png|webp)$/i.test(c);
+
+async function toPhotos(files: AltoFile[], fallbackAlt: (i: number) => string): Promise<Photo[]> {
+  const photos = await Promise.all(
+    files.map(async (f, i): Promise<Photo | null> => {
+      try {
+        const size = await inferRemoteSize(f.url);
+        const ratio = size.height / size.width;
+        const at = async (w: number) => {
+          const width = Math.min(w, size.width);
+          return (await getImage({ src: f.url, width, height: Math.round(width * ratio), format: 'webp', quality: 78 })).src;
+        };
+        const width = Math.min(1280, size.width);
+        return {
+          urls: { 640: await at(640), 1280: await at(1280) },
+          width,
+          height: Math.round(width * ratio),
+          alt: usefulCaption(f.caption) ? f.caption : fallbackAlt(i),
+        };
+      } catch (err) {
+        console.warn(`[listings] Skipping a photo that couldn't be read: ${f.url}`, err);
+        return null;
+      }
+    }),
+  );
+  return photos.filter((p): p is Photo => p !== null);
 }
 
 export async function getLatestListings(limit = 6): Promise<Listing[]> {
@@ -77,19 +158,23 @@ export const monthlyRent = (l: Listing) =>
   l.priceQualifier === 'pw' ? Math.round((l.price * 52) / 12) : l.price;
 
 export function specLine(l: Listing): string {
-  const parts = [`${l.beds} bed`, l.baths === null ? 'shared bath' : `${l.baths} bath`];
+  const parts = [`${l.beds} bed`];
+  if (l.baths === null) parts.push('shared bath');
+  else if (l.baths) parts.push(`${l.baths} bath`);
   if (l.extra) parts.push(l.extra);
   return parts.join(' · ');
 }
 
 export function availability(l: Listing): string {
-  if (l.status === 'let-agreed') return 'Let agreed';
+  if (l.status === 'let-agreed') return statusLabel(l);
   if (!l.availableFrom || new Date(l.availableFrom) <= new Date()) return 'Available now';
   return (
     'Available ' +
     new Date(l.availableFrom).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   );
 }
+
+export const statusLabel = (l: Listing) => l.statusLabel ?? 'Let agreed';
 
 export const typeLabel: Record<PropertyType, string> = {
   room: 'Room',
@@ -100,7 +185,9 @@ export const typeLabel: Record<PropertyType, string> = {
 
 // ---------- images ----------
 
-export const photoSrc = (p: Photo, size: 640 | 1280 = 1280) => `${p.base}-${size}.webp`;
+export const photoSrc = (p: Photo, size: 640 | 1280 = 1280) => p.urls?.[size] ?? `${p.base}-${size}.webp`;
 
 export const photoSrcset = (p: Photo) =>
-  `${p.base}-640.webp 640w, ${p.base}-1280.webp ${Math.min(1280, p.width)}w`;
+  p.width <= 640
+    ? `${photoSrc(p, 640)} ${p.width}w`
+    : `${photoSrc(p, 640)} 640w, ${photoSrc(p, 1280)} ${Math.min(1280, p.width)}w`;

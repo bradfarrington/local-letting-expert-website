@@ -12,7 +12,7 @@ export const site = {
   area: 'Tamworth',
   strapline: 'Fully managed lettings across Tamworth and the surrounding area.',
   address: {
-    lines: ['47 Kepler', 'Lichfield Road Industrial Estate', 'Tamworth'],
+    lines: ['19 Kepler', 'Lichfield Road Industrial Estate', 'Tamworth'],
     postcode: 'B79 7XE',
     lat: 52.644686,
     lng: -1.717074,

@@ -878,3 +878,4 @@ button { font: inherit; }
 
 /* Pages that don't end in a full-width band need space above the footer */
 .contact, .prose-section, .not-found { padding-bottom: clamp(80px, 9vw, 120px); }
+.site-footer__address { margin-top: 10px; font-style: normal; font-size: 14px; line-height: 1.6; max-width: 280px; }

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import HomeHero from '../components/HomeHero.astro';
 import HomesCarousel from '../components/HomesCarousel.astro';
+import CtaBand from '../components/CtaBand.astro';
 import { getLatestListings } from '../lib/listings';
 import { site, contactHref } from '../data/site';
 
@@ -106,15 +107,8 @@ const listings = await getLatestListings(6);
   </section>
 
   <!-- CTA BAND -->
-  <section class="cta" aria-labelledby="cta-title">
-    <img class="cta__bg"
-         src="/assets/img/tamworth-aerial-1920.webp"
-         srcset="/assets/img/tamworth-aerial-1000.webp 1000w, /assets/img/tamworth-aerial-1920.webp 1920w"
-         sizes="100vw" width="1920" height="1080" loading="lazy" alt="">
-    <div class="cta__inner">
-      <h2 id="cta-title">Let’s talk about your property</h2>
-      <p>Call Laura on <a href={site.phoneHref}>{site.phone}</a> or send us a message. We usually reply the same day.</p>
-      <a class="btn btn--gold" href={contactHref}>Get in touch</a>
-    </div>
-  </section>
+  <CtaBand title="Let’s talk about your property">
+    <p>Call Laura on <a href={site.phoneHref}>{site.phone}</a> or send us a message. We usually reply the same day.</p>
+    <a class="btn btn--gold" href={contactHref}>Get in touch</a>
+  </CtaBand>
 </Base>

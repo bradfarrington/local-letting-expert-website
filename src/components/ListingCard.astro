@@ -1,12 +1,12 @@
 ---
-import { type Listing, formatPrice, specLine } from '../lib/listings';
+// Card used in the homepage carousel.
+import { type Listing, formatPrice, specLine, photoSrc, photoSrcset } from '../lib/listings';
 
 interface Props {
   listing: Listing;
-  /** sizes attribute for the photo */
-  sizes?: string;
 }
-const { listing: l, sizes = '(min-width: 768px) 460px, 80vw' } = Astro.props;
+const { listing: l } = Astro.props;
+const cover = l.photos[0];
 ---
 <li class="listing">
   <a class="listing__link" href={`/properties/${l.slug}/`}>
@@ -15,11 +15,10 @@ const { listing: l, sizes = '(min-width: 768px) 460px, 80vw' } = Astro.props;
       <p class="listing__summary">{l.summary}</p>
     </div>
     <img class="listing__img"
-         src={`${l.photo.base}-960.webp`}
-         srcset={`${l.photo.base}-500.webp 500w, ${l.photo.base}-960.webp 960w`}
-         sizes={sizes}
-         width={l.photo.width} height={l.photo.height}
-         loading="lazy" alt={l.photo.alt}>
+         src={photoSrc(cover, 640)} srcset={photoSrcset(cover)}
+         sizes="(min-width: 768px) 460px, 80vw"
+         width={cover.width} height={cover.height}
+         loading="lazy" alt={cover.alt}>
     <div class="listing__foot">
       <span class="listing__price">{formatPrice(l)} <small>{l.priceQualifier}</small></span>
       <span class="listing__spec">{specLine(l)}</span>

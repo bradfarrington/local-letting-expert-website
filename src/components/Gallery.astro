@@ -1,0 +1,58 @@
+---
+// Photo grid. Each photo links to the full-size image (works without JS);
+// the script upgrades the links to an in-page viewer.
+import { type Photo, photoSrc, photoSrcset } from '../lib/listings';
+
+interface Props {
+  photos: Photo[];
+  title: string;
+}
+const { photos, title } = Astro.props;
+const leadIsLandscape = photos[0].width > photos[0].height;
+const hasLead = leadIsLandscape && photos.length > 2;
+// pick 2 or 3 columns (tablet+) so the last row isn't a lone photo
+const rest = hasLead ? photos.length - 1 : photos.length;
+const cols = rest % 3 === 0 ? 3 : rest % 2 === 0 ? 2 : 3;
+---
+<section class="gallery" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <h2 id="gallery-title">{title}</h2>
+    <ul class:list={['gallery__grid', { 'gallery__grid--lead': hasLead }]} style={`--cols: ${cols}`} role="list" data-gallery>
+      {photos.map((p, i) => (
+        <li>
+          <a href={photoSrc(p)} data-index={i} aria-label={`View photo ${i + 1} of ${photos.length}: ${p.alt}`}>
+            <img src={photoSrc(p, 640)} srcset={photoSrcset(p)}
+                 sizes={i === 0 && hasLead ? '(min-width: 1240px) 1180px, 100vw' : '(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw'}
+                 width={p.width} height={p.height} loading="lazy" alt={p.alt}>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog class="viewer" aria-label="Photo viewer" data-viewer>
+    <figure class="viewer__figure">
+      <img class="viewer__img" alt="" data-viewer-img>
+      <figcaption class="viewer__caption" data-viewer-caption></figcaption>
+    </figure>
+    <button class="viewer__btn viewer__btn--close" type="button" data-viewer-close>
+      <span class="sr-only">Close</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    {photos.length > 1 && (
+      <>
+        <button class="viewer__btn viewer__btn--prev" type="button" aria-label="Previous photo" data-viewer-prev>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <button class="viewer__btn viewer__btn--next" type="button" aria-label="Next photo" data-viewer-next>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </>
+    )}
+  </dialog>
+</section>
+
+<script>
+  import { initGallery } from '../scripts/gallery';
+  initGallery();
+</script>

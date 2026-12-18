@@ -1,0 +1,25 @@
+---
+// Navy header for inner pages: logo + nav bar, then the page title.
+import SiteNav from './SiteNav.astro';
+import MenuButton from './MenuButton.astro';
+
+interface Props {
+  title: string;
+  lede?: string;
+}
+const { title, lede } = Astro.props;
+---
+<header class="page-header">
+  <div class="wrap page-header__bar">
+    <a class="page-header__logo" href="/" aria-label="Local Letting Expert, Laura Lockington, home">
+      <img src="/assets/img/logo-480.webp" width="480" height="338" alt="">
+    </a>
+    <SiteNav />
+    <MenuButton />
+  </div>
+  <div class="wrap page-header__body">
+    <h1>{title}</h1>
+    {lede && <p class="page-header__lede">{lede}</p>}
+    <slot />
+  </div>
+</header>

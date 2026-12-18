@@ -1,0 +1,214 @@
+---
+// One page per listing, generated at build time from getListings().
+import Base from '../../layouts/Base.astro';
+import SplitHero from '../../components/SplitHero.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import Gallery from '../../components/Gallery.astro';
+import {
+  getListings, type Listing, formatPrice, qualifierLong, gbp, availability, photoSrc, photoSrcset,
+} from '../../lib/listings';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const listings = await getListings();
+  return listings.map((listing) => ({
+    params: { slug: listing.slug },
+    props: { listing, others: listings.filter((o) => o.slug !== listing.slug && o.status === 'to-let').slice(0, 2) },
+  }));
+}
+
+interface Props {
+  listing: Listing;
+  others: Listing[];
+}
+const { listing: l, others } = Astro.props;
+
+const [cover, second, third] = l.photos;
+const img = (p: typeof cover) => ({ src: photoSrc(p), srcset: photoSrcset(p), width: p.width, height: p.height, alt: p.alt });
+const outward = l.postcode.split(' ')[0];
+const letAgreed = l.status === 'let-agreed';
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const specRows = [
+  [
+    l.type === 'room' ? 'Single room' : plural(l.beds, 'bedroom'),
+    l.baths === null ? 'shared bathroom' : plural(l.baths, 'bathroom'),
+    l.receptions ? plural(l.receptions, 'reception') : null,
+  ],
+  [
+    l.sqft ? `${l.sqft.toLocaleString('en-GB')} sq ft` : null,
+    l.epc ? `EPC ${l.epc}` : null,
+    l.councilTax ? `Council Tax band ${l.councilTax}` : null,
+  ],
+].map((r) => r.filter(Boolean).join(' · ')).filter(Boolean);
+
+const facts = [
+  { value: l.beds, label: l.type === 'room' ? 'Single room' : l.beds === 1 ? 'Bedroom' : 'Bedrooms' },
+  l.baths === null ? { value: '—', label: 'Shared bathroom' } : { value: l.baths, label: l.baths === 1 ? 'Bathroom' : 'Bathrooms' },
+  l.receptions ? { value: l.receptions, label: l.receptions === 1 ? 'Reception room' : 'Reception rooms' } : null,
+  l.sqft ? { value: l.sqft.toLocaleString('en-GB'), label: 'Square feet' } : null,
+  l.epc ? { value: l.epc, label: 'EPC rating' } : null,
+  l.councilTax ? { value: l.councilTax, label: 'Council Tax band' } : null,
+  l.deposit ? { value: gbp(l.deposit), label: 'Deposit' } : null,
+].filter(Boolean) as { value: string | number; label: string }[];
+
+// OpenStreetMap embed (no cookies, no API key)
+const map = l.lat && l.lng
+  ? {
+      src: `https://www.openstreetmap.org/export/embed.html?bbox=${l.lng - 0.012},${l.lat - 0.006},${l.lng + 0.012},${l.lat + 0.006}&layer=mapnik&marker=${l.lat},${l.lng}`,
+      link: `https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=16/${l.lat}/${l.lng}`,
+    }
+  : null;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateListing',
+  name: `${l.street}, ${l.town} ${l.postcode}`,
+  description: l.headline,
+  url: new URL(`/properties/${l.slug}/`, Astro.site).href,
+  datePosted: l.listedAt,
+  image: l.photos.map((p) => new URL(photoSrc(p), Astro.site).href),
+  offers: {
+    '@type': 'Offer',
+    price: l.price,
+    priceCurrency: 'GBP',
+    availability: letAgreed ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+  },
+};
+---
+<Base
+  title={`${l.title} ${outward}, ${formatPrice(l)} ${l.priceQualifier} | Local Letting Expert`}
+  description={`${l.headline} ${formatPrice(l)} ${qualifierLong(l)}. ${availability(l)}.`}
+  ogImage={photoSrc(cover)}
+  preloadImage={{ href: photoSrc(cover), srcset: photoSrcset(cover), sizes: '(min-width: 1024px) 54vw, 100vw' }}
+>
+  <SplitHero slot="header" photo={img(cover)} float={second ? img(second) : undefined} align="left">
+    <a class="back-link" href="/properties/">← All properties</a>
+    {letAgreed && <p class="status-pill">Let agreed</p>}
+    <h1>{l.street}, {l.town} {outward}</h1>
+    <p class="hero__price">{formatPrice(l)} <span>{qualifierLong(l)}</span></p>
+    <p class="hero__terms">{[l.deposit ? `Deposit ${gbp(l.deposit)}` : null, availability(l)].filter(Boolean).join(' · ')}</p>
+    <div class="btn-row">
+      <a class="btn btn--gold" href="#viewing">{letAgreed ? 'Ask about similar homes' : 'Book a viewing'}</a>
+      <a class="btn btn--outline" href={site.phoneHref}>{site.phone}</a>
+    </div>
+    <p slot="aside">{specRows.map((r, i) => <>{i > 0 && <br />}{r}</>)}</p>
+  </SplitHero>
+
+  <!-- INTRO -->
+  <section class="intro" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class:list={['intro__row', { 'intro__row--single': !third }]}>
+        <div class="intro__text">
+          <h2 id="about-title">{l.headline}</h2>
+          {l.description.map((p) => <p>{p}</p>)}
+        </div>
+        {third && (
+          <img class="intro__img" src={photoSrc(third)} srcset={photoSrcset(third)}
+               sizes="(min-width: 1024px) 420px, 100vw" width={third.width} height={third.height}
+               loading="lazy" alt={third.alt}>
+        )}
+      </div>
+
+      <dl class="facts">
+        {facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <!-- KEY FEATURES -->
+  {l.features.length > 0 && (
+    <section class="panel-section panel-section--first" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class:list={['panel', 'panel--images-left', { 'panel--no-images': l.photos.length < 3 }]}>
+          {l.photos.length >= 3 && (
+            <div class="panel__images">
+              {l.photos.slice(-2).map((p) => (
+                <img src={photoSrc(p, 640)} srcset={photoSrcset(p)} sizes="(min-width: 1024px) 300px, 50vw"
+                     width={p.width} height={p.height} loading="lazy" alt={p.alt}>
+              ))}
+            </div>
+          )}
+          <div class="panel__text">
+            <h2 id="features-title">Key features</h2>
+            <ul class="feature-list">
+              {l.features.map((f) => (
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- GALLERY -->
+  {l.photos.length > 1 && <Gallery photos={l.photos} title={`Photos of ${l.street}`} />}
+
+  <!-- LOCATION -->
+  <section class="panel-section panel-section--second" aria-labelledby="location-title">
+    <div class="wrap">
+      <div class="panel panel--image-right">
+        <div class="panel__text">
+          <h2 id="location-title">Where it is</h2>
+          <p>{l.street}, {l.town} {l.postcode}.</p>
+          {map && <p><a class="text-link" href={map.link} rel="noopener">Open in a larger map</a></p>}
+          <a class="btn btn--gold" href="#viewing">{letAgreed ? 'Ask about similar homes' : 'Book a viewing'}</a>
+        </div>
+        {map && (
+          <div class="panel__single panel__single--map">
+            <iframe src={map.src} title={`Map showing ${l.street}, ${l.town}`} loading="lazy"></iframe>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- MORE HOMES -->
+  {others.length > 0 && (
+    <section class="more-homes" aria-labelledby="more-title">
+      <div class="wrap">
+        <h2 id="more-title">More homes to rent</h2>
+        <ul class="more-homes__list" role="list">
+          {others.map((o) => <PropertyCard listing={o} variant="row" />)}
+        </ul>
+        <p class="more-homes__all"><a class="text-link text-link--dark" href="/properties/">See all properties</a></p>
+      </div>
+    </section>
+  )}
+
+  <!-- VIEWING REQUEST -->
+  <section class="cta cta--form" id="viewing" aria-labelledby="viewing-title" style="--overlay: .76">
+    <img class="cta__bg" src={photoSrc(second ?? cover)} sizes="100vw" width="1280" height="960" loading="lazy" alt="">
+    <div class="cta__inner">
+      <h2 id="viewing-title">{letAgreed ? 'This one’s been let' : 'Arrange a viewing'}</h2>
+      <p>{letAgreed
+        ? 'Leave your details and we’ll let you know when something similar comes up.'
+        : 'Leave your details and we’ll call to find a time that suits you.'}</p>
+      <!-- TODO: /api/enquiry (Vercel function + email) is the next step after the pages -->
+      <form class="enquiry-form" method="post" action="/api/enquiry">
+        <input type="hidden" name="enquiry" value={letAgreed ? 'similar-homes' : 'viewing'}>
+        <input type="hidden" name="property" value={`${l.street}, ${l.town} ${l.postcode}`}>
+        <div class="enquiry-form__field">
+          <label for="v-name">Name</label>
+          <input id="v-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="enquiry-form__field">
+          <label for="v-phone">Phone</label>
+          <input id="v-phone" name="phone" type="tel" autocomplete="tel" required>
+        </div>
+        <div class="enquiry-form__field">
+          <label for="v-email">Email <span>(optional)</span></label>
+          <input id="v-email" name="email" type="email" autocomplete="email">
+        </div>
+        <button class="btn btn--gold" type="submit">{letAgreed ? 'Keep me posted' : 'Request a viewing'}</button>
+      </form>
+      <p class="enquiry-form__note">Or call us on <a href={site.phoneHref}>{site.phone}</a>.</p>
+    </div>
+  </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</Base>

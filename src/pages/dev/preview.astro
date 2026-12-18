@@ -1,6 +1,6 @@
 ---
 // Dev only: view the site at real device widths. Removed from production builds
-// (see astro.config.mjs). Usage: /dev/preview/#390x844
+// (see astro.config.mjs). Usage: /dev/preview/#390x844@/properties/
 ---
 <!doctype html>
 <html lang="en">
@@ -29,11 +29,13 @@
   const f = document.getElementById('f');
   let w, h;
   function apply() {
-    const m = location.hash.match(/(\d+)x(\d+)/);
+    const m = location.hash.match(/(\d+)x(\d+)(?:@(.*))?/);
     w = m ? +m[1] : 390; h = m ? +m[2] : 844;
+    const path = (m && m[3]) || '/';
     f.width = w; f.height = h;
+    if (new URL(f.src, location.href).pathname !== path) f.src = path;
     document.getElementById('sizes').innerHTML = sizes.map(([n, sw, sh]) =>
-      `<a href="#${sw}x${sh}"${sw === w ? ' aria-current="page"' : ''}>${n}</a>`).join('');
+      `<a href="#${sw}x${sh}@${path}"${sw === w ? ' aria-current="page"' : ''}>${n}</a>`).join('');
     fit();
   }
   function fit() {

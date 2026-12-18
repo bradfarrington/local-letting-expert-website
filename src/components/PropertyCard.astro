@@ -1,0 +1,34 @@
+---
+// Grid card for the properties page and "more homes".
+// data-* attributes drive the client-side filters.
+import {
+  type Listing, formatPrice, specLine, availability, monthlyRent, photoSrc, photoSrcset,
+} from '../lib/listings';
+
+interface Props {
+  listing: Listing;
+  variant?: 'grid' | 'row';
+}
+const { listing: l, variant = 'grid' } = Astro.props;
+const cover = l.photos[0];
+const sizes = variant === 'row' ? '180px' : '(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw';
+---
+<li class:list={['pcard', `pcard--${variant}`]}
+    data-town={l.town} data-rent={monthlyRent(l)} data-beds={l.beds}
+    data-type={l.type} data-status={l.status} data-listed={l.listedAt}>
+  <a class="pcard__link" href={`/properties/${l.slug}/`}>
+    <div class="pcard__media">
+      <img src={photoSrc(cover, 640)} srcset={photoSrcset(cover)} sizes={sizes}
+           width={cover.width} height={cover.height} loading="lazy" alt={cover.alt}>
+      {l.status === 'let-agreed' && <span class="pcard__badge">Let agreed</span>}
+    </div>
+    <div class="pcard__body">
+      <h3 class="pcard__title">{l.title}</h3>
+      <p class="pcard__summary">{l.summary}</p>
+      <p class="pcard__price">{formatPrice(l)} <small>{l.priceQualifier}</small></p>
+      {variant === 'grid' && (
+        <p class="pcard__meta"><span>{specLine(l)}</span><span>{availability(l)}</span></p>
+      )}
+    </div>
+  </a>
+</li>

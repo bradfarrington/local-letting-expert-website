@@ -1,0 +1,27 @@
+---
+// Full-width photo band with a navy overlay and a call to action.
+interface Props {
+  title: string;
+  id?: string;
+  image?: { src: string; srcset?: string };
+  /** Overlay strength, 0–1 */
+  overlay?: number;
+}
+const {
+  title,
+  id,
+  image = {
+    src: '/assets/img/tamworth-aerial-1920.webp',
+    srcset: '/assets/img/tamworth-aerial-1000.webp 1000w, /assets/img/tamworth-aerial-1920.webp 1920w',
+  },
+  overlay = 0.64,
+} = Astro.props;
+const headingId = (id ?? 'cta') + '-title';
+---
+<section class="cta" id={id} aria-labelledby={headingId} style={`--overlay: ${overlay}`}>
+  <img class="cta__bg" src={image.src} srcset={image.srcset} sizes="100vw" width="1920" height="1080" loading="lazy" alt="">
+  <div class="cta__inner">
+    <h2 id={headingId}>{title}</h2>
+    <slot />
+  </div>
+</section>

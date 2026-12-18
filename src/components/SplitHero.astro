@@ -1,0 +1,52 @@
+---
+// Concept D split hero: photo + logo tab on the left, navy panel with nav
+// and copy on the right. Stacks (photo above panel) below 1024px.
+// Used by the homepage and the property page.
+import SiteNav from './SiteNav.astro';
+import MenuButton from './MenuButton.astro';
+
+interface Img {
+  src: string;
+  srcset?: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+interface Props {
+  photo: Img;
+  /** Small framed photo overlapping the panel edge (desktop only) */
+  float?: Img;
+  /** Copy alignment inside the navy panel on desktop */
+  align?: 'left' | 'right';
+}
+const { photo, float, align = 'right' } = Astro.props;
+---
+<header class:list={['hero', `hero--${align}`]}>
+  <div class="hero__media">
+    <img class="hero__photo"
+         src={photo.src} srcset={photo.srcset}
+         sizes="(min-width: 1024px) 54vw, 100vw"
+         width={photo.width} height={photo.height} fetchpriority="high"
+         alt={photo.alt}>
+
+    <a class="logo-tab" href="/" aria-label="Local Letting Expert, Laura Lockington, home">
+      <img src="/assets/img/logo-480.webp" width="480" height="338" alt="">
+    </a>
+
+    <MenuButton />
+
+    {float && (
+      <figure class="hero__door" aria-hidden="true">
+        <img src={float.src} srcset={float.srcset} sizes="300px" width={float.width} height={float.height} alt="" loading="lazy">
+      </figure>
+    )}
+  </div>
+
+  <div class="hero__panel">
+    <SiteNav />
+    <div class="hero__copy">
+      <slot />
+    </div>
+    {Astro.slots.has('aside') && <div class="hero__aside"><slot name="aside" /></div>}
+  </div>
+</header>

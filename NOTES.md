@@ -2,6 +2,8 @@
 
 _Last updated 18 December 2026._
 
+> **Homepage-only mode is ON** (since 18 Dec 2026, so Laura can review the homepage on its own domain). Every page except the homepage, 404 and the form thank-you page is left out of the build, so it 404s online. The dev server still shows all of them. To publish everything, set `HOMEPAGE_ONLY = false` in `astro.config.mjs` and push.
+
 ## Done
 - **Pages (18):** Home, Properties (filters + location search), a property page per listing, Landlords, Tenants, About, Contact, Tenant fees, Complaints procedure, Privacy policy, 404, Enquiry sent.
 - **Design:** Concept D, responsive from 344px to 1920px. Custom accessible dropdowns, self-hosted Urbanist font, Laura's new LL logo, and LL + key favicons (navy, switching to gold in dark mode).

@@ -1,6 +1,15 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { rm } from 'node:fs/promises';
+import { readdir, rm, rmdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+
+// While Laura reviews the homepage, every other page is left out of the
+// build, so it 404s on the live domain. Set to false to publish them all.
+// (The dev server still shows every page.)
+const HOMEPAGE_ONLY = true;
+// Pages kept in homepage-only mode: the form's no-JavaScript thank-you page.
+const KEEP = ['enquiry-sent'];
 
 // Removes dev-only pages (src/pages/dev/) from production builds.
 const dropDevPages = {
@@ -12,12 +21,45 @@ const dropDevPages = {
   },
 };
 
+// Removes every page except the homepage, 404 and KEEP (assets stay).
+const homepageOnly = {
+  name: 'homepage-only',
+  hooks: {
+    'astro:build:done': async ({ dir, logger }) => {
+      if (!HOMEPAGE_ONLY) return;
+      const root = fileURLToPath(dir);
+      let removed = 0;
+      // returns true if the folder ended up empty
+      const prune = async (folder, rel) => {
+        let empty = true;
+        for (const entry of await readdir(folder, { withFileTypes: true })) {
+          const path = join(folder, entry.name);
+          if (entry.isDirectory()) {
+            const top = rel === '' ? entry.name : null;
+            if (top === '_astro' || top === 'assets' || (top && KEEP.includes(top))) { empty = false; continue; }
+            if (await prune(path, rel + entry.name + '/')) await rmdir(path);
+            else empty = false;
+          } else if (rel !== '' && entry.name === 'index.html') {
+            await rm(path);
+            removed++;
+          } else {
+            empty = false;
+          }
+        }
+        return empty;
+      };
+      await prune(root, '');
+      logger.warn(`Homepage-only mode: left out ${removed} pages (HOMEPAGE_ONLY in astro.config.mjs).`);
+    },
+  },
+};
+
 export default defineConfig({
   site: 'https://locallettingexpert.com',
   // The live WordPress site uses trailing slashes; keep URLs identical.
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [dropDevPages],
+  integrations: [dropDevPages, homepageOnly],
   // Listing photos from the Alto feed are downloaded and resized at build time.
   image: {
     remotePatterns: [

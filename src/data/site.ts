@@ -36,9 +36,22 @@ export const mainNav = [
 
 export const contactHref = '/contact-us/';
 
-// TODO (Laura): fees, redress scheme and CMP details are a legal requirement for letting agents.
+// Letting agents must publish their fees, redress scheme and client money protection.
 export const companyLinks = [
   { label: 'Landlord fees', href: '/landlord-fees/' },
-  { label: 'Agency agreement', href: '/agency-agreement/' },
+  { label: 'Tenant fees', href: '/tenant-fees/' },
   { label: 'Complaints procedure', href: '/complaints-procedure/' },
 ];
+
+// TODO (Laura): fill these in. Pages show a visible "to confirm" marker until they are set.
+export const compliance = {
+  /** e.g. 'The Property Ombudsman' or 'Property Redress Scheme' */
+  redressScheme: '',
+  redressMembershipNo: '',
+  redressUrl: '',
+  /** e.g. 'Propertymark Client Money Protection', 'Safeagent', 'ARLA' */
+  cmpScheme: '',
+  cmpMembershipNo: '',
+  /** e.g. 'Deposit Protection Service (DPS)', 'mydeposits', 'TDS' */
+  depositScheme: '',
+};

@@ -1,4 +1,5 @@
 ---
+import '@fontsource-variable/urbanist';
 import '../styles/main.css';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
@@ -49,10 +50,6 @@ const schema = {
   <meta property="og:image" content={new URL(ogImage, Astro.site)}>
   <meta property="og:url" content={canonical}>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- TODO before launch: self-host Urbanist (speed + GDPR) -->
-  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   {preloadImage && (
     <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes}>
   )}
@@ -67,5 +64,9 @@ const schema = {
     <slot />
   </main>
   <Footer />
+  <script>
+    import { enhanceSelects } from '../scripts/custom-select';
+    enhanceSelects();
+  </script>
 </body>
 </html>

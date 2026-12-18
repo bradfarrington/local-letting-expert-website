@@ -1,0 +1,12 @@
+---
+// Shows a value from site data, or a visible gold marker if it hasn't been
+// provided yet. Deliberately visible in every build: these details are a
+// legal requirement, so a gap must be noticed before launch.
+interface Props {
+  value?: string;
+  /** What's missing, e.g. "redress scheme name" */
+  what: string;
+}
+const { value, what } = Astro.props;
+---
+{value ? <>{value}</> : <mark class="to-confirm">To confirm: {what}</mark>}

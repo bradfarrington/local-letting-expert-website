@@ -14,6 +14,24 @@ const towns = Object.keys(townCounts).sort((a, b) => townCounts[b] - townCounts[
 const types = [...new Set(listings.map((l) => l.type))] as PropertyType[];
 const rentSteps = [300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 2000];
 
+// Location suggestions: towns, postcode districts, streets
+const outward = (pc: string) => pc.split(' ')[0];
+const districts = new Map<string, Set<string>>();
+listings.forEach((l) => {
+  const d = outward(l.postcode);
+  if (!districts.has(d)) districts.set(d, new Set());
+  districts.get(d)!.add(l.town);
+});
+const homes = (n: number) => `${n} ${n === 1 ? 'home' : 'homes'}`;
+const suggestions = [
+  ...towns.map((t) => ({ value: t, hint: homes(townCounts[t]) })),
+  ...[...districts].sort().map(([d, ts]) => ({ value: d, hint: [...ts].join(', ') })),
+  ...[...new Set(listings.map((l) => `${l.street}, ${l.town}`))].sort().map((v) => ({
+    value: v,
+    hint: outward(listings.find((l) => `${l.street}, ${l.town}` === v)!.postcode),
+  })),
+];
+
 const townList = towns.length > 1
   ? towns.slice(0, -1).join(', ') + ' and ' + towns.at(-1)
   : towns[0];
@@ -33,37 +51,43 @@ const townList = towns.length > 1
     <div class="wrap">
       <!-- Plain GET form: without JS it reloads the page; with JS it filters in place. -->
       <form class="filters" method="get" action="/properties/" data-filters>
-        <div class="filters__field">
+        <div class="filters__field filters__field--location">
           <label for="f-area">Location</label>
-          <select id="f-area" name="area">
-            <option value="">Anywhere</option>
-            {towns.map((t) => <option value={t}>{t}</option>)}
-          </select>
+          <div class="loc">
+            <input id="f-area" name="area" type="text" inputmode="search" autocomplete="off"
+                   placeholder="Town, street or postcode"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="f-area-list"
+                   data-location-input data-suggestions={JSON.stringify(suggestions)}>
+            <button class="loc__clear" type="button" aria-label="Clear location" data-location-clear hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <ul class="cselect__list loc__list" id="f-area-list" role="listbox" aria-label="Location suggestions" data-location-list hidden></ul>
+          </div>
         </div>
         <div class="filters__field">
           <label for="f-min">Min rent <span>(pcm)</span></label>
-          <select id="f-min" name="min_price">
+          <select data-custom-select id="f-min" name="min_price">
             <option value="">No min</option>
             {rentSteps.map((n) => <option value={n}>{gbp(n)}</option>)}
           </select>
         </div>
         <div class="filters__field">
           <label for="f-max">Max rent <span>(pcm)</span></label>
-          <select id="f-max" name="max_price">
+          <select data-custom-select id="f-max" name="max_price">
             <option value="">No max</option>
             {rentSteps.map((n) => <option value={n}>{gbp(n)}</option>)}
           </select>
         </div>
         <div class="filters__field">
           <label for="f-beds">Bedrooms</label>
-          <select id="f-beds" name="bedrooms">
+          <select data-custom-select id="f-beds" name="bedrooms">
             <option value="">Any</option>
             {[1, 2, 3, 4].map((n) => <option value={n}>{n}+</option>)}
           </select>
         </div>
         <div class="filters__field">
           <label for="f-type">Type</label>
-          <select id="f-type" name="type">
+          <select data-custom-select id="f-type" name="type">
             <option value="">Any</option>
             {types.map((t) => <option value={t}>{typeLabel[t]}</option>)}
           </select>
@@ -78,14 +102,14 @@ const townList = towns.length > 1
             <input id="f-hide-let" type="checkbox" name="hide_let" value="1" data-hide-let>
             Hide let agreed
           </label>
-          <label class="sort" for="f-sort">
-            <span>Sort</span>
-            <select id="f-sort" name="sort" data-sort>
+          <div class="sort">
+            <label for="f-sort">Sort</label>
+            <select id="f-sort" name="sort" data-sort data-custom-select="compact">
               <option value="newest">Newest</option>
               <option value="price-asc">Lowest rent</option>
               <option value="price-desc">Highest rent</option>
             </select>
-          </label>
+          </div>
         </div>
       </div>
 

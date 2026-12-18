@@ -1,0 +1,86 @@
+---
+// Based on GOV.UK Tenant Fees Act 2019 guidance and the Renters' Rights Act 2025
+// rules in force from 1 May 2026. Review if the law changes.
+import Prose from '../layouts/Prose.astro';
+import ToConfirm from '../components/ToConfirm.astro';
+import { site, compliance, contactHref } from '../data/site';
+---
+<Prose
+  title="Tenant fees | Local Letting Expert"
+  description="The only payments we can ask tenants for under the Tenant Fees Act 2019 and the Renters’ Rights Act 2025, with our redress scheme and client money protection details."
+  heading="Tenant fees"
+  lede="What you can be asked to pay when renting a home through us. We only charge what the law allows."
+  updated="18 December 2026"
+>
+  <p>Under the Tenant Fees Act 2019, the only payments a landlord or letting agent can take from you in connection with a tenancy are the ones listed below. We don’t charge any other fees, so there are no admin, referencing or check-out charges.</p>
+
+  <h2>Before you move in</h2>
+  <table class="fee-table">
+    <thead>
+      <tr><th scope="col">Payment</th><th scope="col">What it is and the most it can be</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Holding deposit</th>
+        <td>Reserves the home while we carry out checks. No more than <strong>1 week’s rent</strong>. It’s normally put towards your first month’s rent or your deposit once the tenancy agreement is signed.</td>
+      </tr>
+      <tr>
+        <th scope="row">Tenancy deposit</th>
+        <td>Refundable at the end of the tenancy. No more than <strong>5 weeks’ rent</strong> where the annual rent is under £50,000, or <strong>6 weeks’ rent</strong> where it’s £50,000 or more. We protect it in a government-approved scheme: <ToConfirm value={compliance.depositScheme} what="deposit protection scheme" />.</td>
+      </tr>
+      <tr>
+        <th scope="row">Rent in advance</th>
+        <td>Only after you’ve signed the tenancy agreement, and no more than <strong>1 month’s rent</strong>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>During your tenancy</h2>
+  <table class="fee-table">
+    <thead>
+      <tr><th scope="col">Payment</th><th scope="col">What it is and the most it can be</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Rent</th>
+        <td>As set out in your tenancy agreement.</td>
+      </tr>
+      <tr>
+        <th scope="row">Bills</th>
+        <td>Utilities, phone and internet, TV licence and Council Tax, where your tenancy agreement makes you responsible for them.</td>
+      </tr>
+      <tr>
+        <th scope="row">Changes to your tenancy</th>
+        <td>If you ask to change, assign or replace a tenant on your tenancy: <strong>£50</strong>, or our reasonable costs if they’re higher.</td>
+      </tr>
+      <tr>
+        <th scope="row">Late rent</th>
+        <td>Only where your tenancy agreement allows it, and only once rent is <strong>14 days</strong> overdue: interest at no more than <strong>3% above the Bank of England base rate</strong>, for each day the rent is late.</td>
+      </tr>
+      <tr>
+        <th scope="row">Lost keys or security devices</th>
+        <td>Only where your tenancy agreement allows it: the reasonable cost of replacing them, which we’ll show you evidence of.</td>
+      </tr>
+      <tr>
+        <th scope="row">Leaving early</th>
+        <td>If you ask to end the tenancy without giving the notice required, a payment covering no more than the landlord’s loss or our reasonable costs.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Rental bidding</h2>
+  <p>Every home we advertise has a set rent. We won’t ask for, encourage or accept offers above the advertised rent.</p>
+
+  <h2>Our memberships</h2>
+  <dl class="memberships">
+    <div>
+      <dt>Redress scheme</dt>
+      <dd><ToConfirm value={compliance.redressScheme} what="redress scheme" />{compliance.redressMembershipNo && <>, membership number {compliance.redressMembershipNo}</>}</dd>
+    </div>
+    <div>
+      <dt>Client money protection</dt>
+      <dd><ToConfirm value={compliance.cmpScheme} what="client money protection scheme" />{compliance.cmpMembershipNo && <>, membership number {compliance.cmpMembershipNo}</>}</dd>
+    </div>
+  </dl>
+  <p>If something isn’t right, please read our <a href="/complaints-procedure/">complaints procedure</a>. If you have any questions about these payments, <a href={contactHref}>get in touch</a> or call us on <a href={site.phoneHref}>{site.phone}</a>.</p>
+</Prose>

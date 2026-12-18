@@ -1,0 +1,42 @@
+---
+// Standard letting-agent complaints process. The timescales follow common
+// redress scheme codes of practice: Laura to confirm against her scheme.
+import Prose from '../layouts/Prose.astro';
+import ToConfirm from '../components/ToConfirm.astro';
+import { site, compliance } from '../data/site';
+---
+<Prose
+  title="Complaints procedure | Local Letting Expert"
+  description="How to raise a complaint with Local Letting Expert, how we handle it, and how to refer it to our redress scheme if you’re not satisfied."
+  heading="Complaints procedure"
+  lede="We want every landlord and tenant to be happy with our service. If something has gone wrong, this is how we’ll put it right."
+  updated="18 December 2026"
+>
+  <h2>How to raise a complaint</h2>
+  <p>Please put your complaint in writing, so we have a clear record of it. Tell us what happened, when, and what you’d like us to do to put it right.</p>
+  <ul>
+    <li>Email: <a href={`mailto:${site.email}`}>{site.email}</a></li>
+    <li>Post: {site.legalName}, {site.address.lines.join(', ')}, {site.address.postcode}</li>
+  </ul>
+  <p>If you’d find it easier to talk first, call us on <a href={site.phoneHref}>{site.phone}</a>. Many problems can be sorted out quickly over the phone.</p>
+
+  <h2>What happens next</h2>
+  <ol class="steps">
+    <li>
+      <strong>We’ll acknowledge your complaint within 3 working days</strong> of receiving it, and tell you who is looking into it.
+    </li>
+    <li>
+      <strong>We’ll investigate and send you a full written response within 15 working days.</strong> If we need longer, we’ll explain why and tell you when to expect it.
+    </li>
+    <li>
+      <strong>If you’re not happy with our response</strong>, tell us in writing and the complaint will be reviewed again by {site.owner}. You’ll receive our final written response within 15 working days.
+    </li>
+  </ol>
+
+  <h2>If you’re still not satisfied</h2>
+  <p>
+    Once you’ve had our final response, or if 8 weeks have passed since you first complained, you can refer your complaint to our independent redress scheme, free of charge:
+    <strong><ToConfirm value={compliance.redressScheme} what="redress scheme" /></strong>{compliance.redressUrl && <> (<a href={compliance.redressUrl} rel="noopener">{compliance.redressUrl.replace(/^https?:\/\//, '')}</a>)</>}.
+  </p>
+  <p>You’ll usually need to do this within 12 months of our final response.</p>
+</Prose>

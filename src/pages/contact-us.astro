@@ -59,7 +59,7 @@ const enquiryTypes = [
         <form class="form" method="post" action="/api/enquiry" data-enquiry-form>
           <div class="form__field form__field--full">
             <label for="c-type">What’s it about?</label>
-            <select id="c-type" name="enquiry" required>
+            <select id="c-type" name="enquiry" required data-custom-select>
               <option value="" disabled selected>Choose one</option>
               {enquiryTypes.map((t) => <option value={t.value}>{t.label}</option>)}
             </select>
@@ -99,7 +99,10 @@ const enquiryTypes = [
   const type = form?.querySelector<HTMLSelectElement>('select[name="enquiry"]');
   if (form && type) {
     const wanted = new URLSearchParams(location.search).get('enquiry');
-    if (wanted && [...type.options].some((o) => o.value === wanted)) type.value = wanted;
+    if (wanted && [...type.options].some((o) => o.value === wanted)) {
+      type.value = wanted;
+      type.dispatchEvent(new Event('change'));
+    }
 
     const conditional = form.querySelectorAll<HTMLElement>('[data-show-for]');
     const sync = () => {

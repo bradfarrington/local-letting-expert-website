@@ -1,0 +1,67 @@
+---
+// Adapted from the live site's privacy policy and updated for the new site:
+// no analytics or advertising cookies, fonts hosted with the site, OpenStreetMap
+// maps, Vercel hosting. Laura must review before launch, and update it if
+// analytics or a new email provider is added.
+import Prose from '../layouts/Prose.astro';
+import { site } from '../data/site';
+---
+<Prose
+  title="Privacy policy | Local Letting Expert"
+  description="How Local Letting Expert collects, uses and protects your personal information."
+  heading="Privacy policy"
+  lede="How we collect, use and look after your personal information."
+  updated="18 December 2026"
+>
+  <h2>Who we are</h2>
+  <p>{site.legalName} (company number {site.companyNo}) is responsible for the personal information described in this policy. You can contact us at:</p>
+  <ul>
+    <li>Email: <a href={`mailto:${site.email}`}>{site.email}</a></li>
+    <li>Phone: <a href={site.phoneHref}>{site.phone}</a></li>
+    <li>Post: {site.address.lines.join(', ')}, {site.address.postcode}</li>
+  </ul>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Contact details</strong>: your name, email address, phone number and, for valuations or repairs, a property address.</li>
+    <li><strong>Enquiries and applications</strong>: what you tell us through our website forms, by phone or by email, and the information needed for a tenancy application, such as employment details, previous addresses and references.</li>
+    <li><strong>Technical information</strong>: when you visit our website, our hosting provider records standard technical details, such as your IP address and browser type, to keep the site running securely.</li>
+  </ul>
+
+  <h2>How we use it</h2>
+  <ul>
+    <li>To reply to your enquiry, arrange viewings and valuations, and manage tenancy applications.</li>
+    <li>To provide our lettings and property management services.</li>
+    <li>To send you details of properties or services, but only if you’ve asked us to. You can stop these at any time.</li>
+    <li>To meet our legal and regulatory obligations.</li>
+  </ul>
+
+  <h2>Who we share it with</h2>
+  <ul>
+    <li>Landlords, when we’re processing a tenancy application for their property.</li>
+    <li>Referencing and credit check agencies, with your permission.</li>
+    <li>Trusted providers who help us run our business, such as our website host, email provider, property software and maintenance contractors.</li>
+    <li>Law enforcement or regulators, where the law requires it.</li>
+  </ul>
+  <p>We never sell your personal information.</p>
+
+  <h2>Cookies and maps</h2>
+  <p>Our website doesn’t use analytics or advertising cookies, so we don’t show a cookie banner. Our fonts are hosted on our own website.</p>
+  <p>Property and office maps are provided by OpenStreetMap. When a map loads, your browser contacts OpenStreetMap’s servers, which see your IP address. Their <a href="https://osmfoundation.org/wiki/Privacy_Policy" rel="noopener">privacy policy</a> explains how they handle it.</p>
+
+  <h2>How long we keep it</h2>
+  <p>We store your information securely and keep it only for as long as we need it for the purposes above, or for as long as the law requires.</p>
+
+  <h2>Your rights</h2>
+  <p>Under the UK GDPR and the Data Protection Act 2018, you have the right to:</p>
+  <ul>
+    <li>ask for a copy of the information we hold about you</li>
+    <li>ask us to correct or delete it</li>
+    <li>object to, or ask us to restrict, how we use it</li>
+    <li>withdraw your consent at any time, where we rely on consent</li>
+  </ul>
+  <p>To use any of these rights, email <a href={`mailto:${site.email}`}>{site.email}</a>. If you’re unhappy with how we’ve handled your information, you can complain to the <a href="https://ico.org.uk/make-a-complaint/" rel="noopener">Information Commissioner’s Office (ICO)</a>.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>We may update this policy from time to time. The latest version will always be on this page.</p>
+</Prose>

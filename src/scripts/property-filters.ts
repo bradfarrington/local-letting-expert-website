@@ -2,6 +2,8 @@
 // Filters live in the URL (?area=Tamworth&bedrooms=2) so results can be shared,
 // and the old WordPress search links (area, min_price, max_price) still work.
 
+import { initLocationSearch, matchesLocation } from './location-search';
+
 const FIELDS = ['area', 'min_price', 'max_price', 'bedrooms', 'type', 'sort', 'hide_let'] as const;
 
 export function initFilters(): void {
@@ -15,18 +17,22 @@ export function initFilters(): void {
   if (!form || !list || !count || !empty || !sort || !hideLet) return;
 
   const cards = Array.from(list.children) as HTMLElement[];
-  const field = (name: string) => form.elements.namedItem(name) as HTMLSelectElement | null;
+  const field = (name: string) => form.elements.namedItem(name) as HTMLSelectElement | HTMLInputElement | null;
 
   // restore from URL
   const params = new URLSearchParams(location.search);
   for (const name of FIELDS) {
     const v = params.get(name);
     if (v === null) continue;
-    if (name === 'sort') sort.value = v;
+    if (name === 'sort') { sort.value = v; sort.dispatchEvent(new Event('change')); }
     else if (name === 'hide_let') hideLet.checked = v === '1';
     else {
       const el = field(name);
-      if (el && [...el.options].some((o) => o.value === v)) el.value = v;
+      if (el instanceof HTMLInputElement) el.value = v;
+      else if (el && [...el.options].some((o) => o.value === v)) {
+        el.value = v;
+        el.dispatchEvent(new Event('change')); // let the custom dropdown update
+      }
     }
   }
 
@@ -42,7 +48,7 @@ export function initFilters(): void {
       const d = c.dataset;
       const rent = Number(d.rent);
       const ok =
-        (!area || d.town === area) &&
+        matchesLocation(area, d.search ?? '', d.postcode ?? '') &&
         rent >= min && rent <= max &&
         Number(d.beds) >= beds &&
         (!type || d.type === type) &&
@@ -75,13 +81,17 @@ export function initFilters(): void {
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
   }
 
-  form.addEventListener('change', apply);
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLElement).id !== 'f-area') apply(); // the location box applies itself
+  });
+  initLocationSearch(apply);
   form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
   sort.addEventListener('change', apply);
   hideLet.addEventListener('change', apply);
   clear?.addEventListener('click', () => {
     form.reset();
     hideLet.checked = false;
+    if (sort.value !== 'newest') { sort.value = 'newest'; sort.dispatchEvent(new Event('change')); }
     apply();
     field('area')?.focus();
   });

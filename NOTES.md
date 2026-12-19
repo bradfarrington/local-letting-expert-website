@@ -38,6 +38,11 @@ _Last updated 19 December 2026._
 - [ ] A portrait for the About page, and more reviews (Google).
 - [x] Ask Alto for website feed access: requested 18 Dec 2026 through the Alto support chatbot (API XML feed, details to Brad as website provider). Details arrived 19 Dec 2026. Another route is the "API Agreement" set-up form in Laura's Alto hub (link in her onboarding email, or ask projects@altosoftware.co.uk).
 - [ ] Ask Alto whether the feed costs anything.
+- [ ] Tidy her listings in Alto (the site reads everything from there, and so do Rightmove and Zoopla):
+  - Photo order: the first photo is the cover. Waterfront Walk opens on the bathroom in Alto (the site works around it because the files are named; Church Street and Kingsley Road photos are named image00001 etc., so the site can't).
+  - Kingsley Road: the features sit in a paragraph called "Room 3" with "?" where the bullets were (the address says Room 5). Move them to Alto's bullet points.
+  - Kingsley Road was available from 1 June 2026: check it's still to let.
+  - Waterfront Walk's interior photos look digitally staged. If so, the listing should say so.
 - [ ] Read the privacy policy and complaints procedure before launch. They're a sensible starting point, not legal advice.
 - [ ] A vector version of the new logo (SVG/PDF) for print and signage. The one she sent is a 1254px JPG.
 

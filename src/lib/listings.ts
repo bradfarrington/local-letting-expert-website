@@ -167,7 +167,8 @@ export function specLine(l: Listing): string {
   if (l.baths === null) parts.push('shared bath');
   else if (l.baths) parts.push(single ? 'own bath' : `${l.baths} bath`);
   if (l.extra) parts.push(l.extra);
-  return parts.join(' · ');
+  // Title Case for the tags: "2 Bed · 2 Bath · Parking", "Own Bath · Bills Included"
+  return parts.map((p) => p.replace(/\b[a-z]/g, (c) => c.toUpperCase())).join(' · ');
 }
 
 export function availability(l: Listing): string {

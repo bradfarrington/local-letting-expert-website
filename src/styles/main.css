@@ -244,11 +244,11 @@ button { font: inherit; }
 .listing { flex: 0 0 var(--card-w); scroll-snap-align: center; }
 .listing__link { display: block; color: var(--slate); }
 .listing__link:hover { color: var(--slate); }
-.listing__head { text-align: center; min-height: 78px; }
+.listing__img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--ivory); }
+.listing__body { margin-top: 18px; }
 .listing__street { color: var(--navy); font-size: 22px; font-weight: 500; line-height: 1.25; }
-.listing__summary { margin: 6px auto 0; font-size: 14px; line-height: 1.5; max-width: 320px; }
-.listing__img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; margin-top: 16px; background: var(--ivory); }
-.listing__foot { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
+.listing__town { margin-top: 4px; font-size: 14px; line-height: 1.5; }
+.listing__foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(11, 21, 38, .1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
 .listing__price { color: var(--navy); font-size: 24px; font-weight: 600; }
 .listing__price small { font-size: 15px; font-weight: 500; }
 .listing__spec { font-size: 14px; }
@@ -270,11 +270,9 @@ button { font: inherit; }
 .carousel__dot span { display: block; width: 8px; height: 8px; border-radius: 999px; background: #C9CDD4; transition: width .25s ease, background-color .25s ease; }
 .carousel__dot[aria-current="true"] span { width: 28px; background: var(--navy); }
 
-/* only the centred card shows its text; neighbours peek in as photos */
-.is-enhanced .listing__head,
-.is-enhanced .listing__foot { transition: opacity .3s ease; }
-.is-enhanced .listing:not(.is-active) .listing__head,
-.is-enhanced .listing:not(.is-active) .listing__foot { opacity: 0; }
+/* the centred card is in focus; on small screens neighbours peek in as photos */
+.is-enhanced .listing__body { transition: opacity .3s ease; }
+.is-enhanced .listing:not(.is-active) .listing__body { opacity: 0; }
 
 .homes__all { margin-top: 28px; text-align: center; }
 
@@ -366,11 +364,11 @@ button { font: inherit; }
 
   /* Carousel: staged 3-up with JS */
   .carousel { --card-w: 400px; --gap: 48px; margin-top: 56px; }
-  .carousel__btn { display: flex; top: calc(94px + var(--card-w) * .625 - 26px); }
+  .carousel__btn { display: flex; top: calc(var(--card-w) * .625 - 26px); }
   .carousel__btn--prev { left: calc(50% - var(--card-w) / 2 - var(--gap) - 72px); }
   .carousel__btn--next { left: calc(50% + var(--card-w) / 2 + var(--gap) + 20px); }
 
-  .is-enhanced .listing:not(.is-active) .listing__foot { opacity: .7; }
+  .is-enhanced .listing:not(.is-active) .listing__body { opacity: .7; }
 
   /* Footer */
   .site-footer { padding-top: 72px; }

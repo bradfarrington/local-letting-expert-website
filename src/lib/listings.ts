@@ -100,13 +100,20 @@ async function loadListings(): Promise<Listing[]> {
   }
   // If the feed fails the build fails too, and Vercel keeps the last good version live.
   const feed = await fetchAltoListings(creds);
-  return Promise.all(
+  const listings = await Promise.all(
     feed.map(async ({ photoFiles, floorplanFiles, altoId: _id, ...l }) => {
       const photos = await toPhotos(photoFiles, (i) => `${l.title}, photo ${i + 1}`);
       const floorplans = await toPhotos(floorplanFiles, (i) => `Floorplan of ${l.title}${floorplanFiles.length > 1 ? ` (${i + 1})` : ''}`);
       return { ...l, photos, floorplans: floorplans.length ? floorplans : undefined };
     }),
   );
+  // Cards and pages need a cover photo, so a listing added in Alto before its
+  // photos is left off the site until they're uploaded.
+  return listings.filter((l) => {
+    if (l.photos.length) return true;
+    console.warn(`[listings] Leaving out ${l.title}: no photos in Alto yet.`);
+    return false;
+  });
 }
 
 /** Captions Alto adds by default ("Photo 1", "Image 3", file names) aren't useful alt text. */

@@ -10,23 +10,29 @@
 //
 // Auth: the first request sends Basic base64(username:password); the response
 // carries a `Token` header that is valid for an hour and must be used until it
-// expires (Basic base64(token)). Asking for a fresh token on every build
-// risks the feed locking us out, so the token is cached on disk between builds
-// (node_modules/.cache is kept by Vercel's build cache).
+// expires (Basic base64(token)). While a token is active, Alto refuses the
+// username and password (401) and issues no new one. So every build, local or
+// on Vercel, must share the one token: it's kept in a private Vercel Blob
+// (BLOB_READ_WRITE_TOKEN) and on disk (node_modules/.cache, kept by Vercel's
+// build cache), and the newest valid copy wins.
 
 import { XMLParser } from 'fast-xml-parser';
+import { get as blobGet, put as blobPut } from '@vercel/blob';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { Listing, PropertyType } from './listings';
 
 const API_VERSION = 13;
 const TOKEN_FILE = 'node_modules/.cache/alto/token.json';
+const TOKEN_BLOB = 'alto/token.json';
 const TOKEN_TTL_MS = 55 * 60 * 1000; // tokens last an hour; leave a margin
 
 export interface AltoCredentials {
   datafeedId: string;
   username: string;
   password: string;
+  /** Vercel Blob read-write token for the shared token store, if set. */
+  blobToken?: string;
 }
 
 export function altoCredentials(): AltoCredentials | null {
@@ -35,7 +41,86 @@ export function altoCredentials(): AltoCredentials | null {
   const username = env.ALTO_USERNAME?.trim();
   const password = env.ALTO_PASSWORD;
   if (!datafeedId || !username || !password) return null;
-  return { datafeedId, username, password };
+  return { datafeedId, username, password, blobToken: env.BLOB_READ_WRITE_TOKEN?.trim() || undefined };
+}
+
+// ---------- token store ----------
+
+interface SavedToken {
+  feed: string;
+  token: string;
+  /** when Alto issued it (ms) */
+  at: number;
+}
+
+/** Where builds keep the current Alto token: a shared Vercel Blob, plus a disk copy. */
+class TokenStore {
+  constructor(private feed: string, private blobToken?: string) {}
+
+  private valid = (t: Partial<SavedToken> | null): t is SavedToken =>
+    !!t && t.feed === this.feed && typeof t.token === 'string' && !!t.token && Date.now() - (t.at ?? 0) < TOKEN_TTL_MS;
+
+  private async readDisk(): Promise<SavedToken | null> {
+    try {
+      return JSON.parse(await readFile(TOKEN_FILE, 'utf8'));
+    } catch {
+      return null;
+    }
+  }
+
+  private async readBlob(): Promise<SavedToken | null> {
+    if (!this.blobToken) return null;
+    try {
+      const res = await blobGet(TOKEN_BLOB, { access: 'private', token: this.blobToken, useCache: false });
+      return res?.statusCode === 200 ? JSON.parse(await new Response(res.stream).text()) : null;
+    } catch (err) {
+      console.warn('[alto] Could not read the shared token store:', (err as Error).message);
+      return null;
+    }
+  }
+
+  private async writeBlob(t: SavedToken | Record<string, never>) {
+    if (!this.blobToken) return;
+    try {
+      await blobPut(TOKEN_BLOB, JSON.stringify(t), {
+        access: 'private',
+        token: this.blobToken,
+        allowOverwrite: true,
+        addRandomSuffix: false,
+        contentType: 'application/json',
+        cacheControlMaxAge: 60,
+      });
+    } catch (err) {
+      console.warn('[alto] Could not write the shared token store:', (err as Error).message);
+    }
+  }
+
+  private async writeDisk(t: SavedToken | Record<string, never>) {
+    await mkdir(dirname(TOKEN_FILE), { recursive: true });
+    await writeFile(TOKEN_FILE, JSON.stringify(t));
+  }
+
+  /** The newest token still in date, from either copy; the other copy is brought up to date. */
+  async load(): Promise<string | null> {
+    const [blob, disk] = await Promise.all([this.readBlob(), this.readDisk()]);
+    const best = [blob, disk].filter(this.valid).sort((a, b) => b.at - a.at)[0];
+    if (!best) return null;
+    if (!this.valid(blob) || blob.at < best.at) await this.writeBlob(best);
+    if (!this.valid(disk) || disk.at < best.at) await this.writeDisk(best).catch(() => {});
+    return best.token;
+  }
+
+  async save(token: string) {
+    const t = { feed: this.feed, token, at: Date.now() };
+    await Promise.all([this.writeBlob(t), this.writeDisk(t).catch(() => {})]);
+  }
+
+  /** Forget a token Alto has rejected (only if it's still the stored one). */
+  async clear(token: string) {
+    const [blob, disk] = await Promise.all([this.readBlob(), this.readDisk()]);
+    if (blob?.token === token) await this.writeBlob({});
+    if (disk?.token === token) await this.writeDisk({}).catch(() => {});
+  }
 }
 
 // ---------- HTTP ----------
@@ -44,54 +129,60 @@ const b64 = (s: string) => Buffer.from(s, 'utf8').toString('base64');
 
 class AltoClient {
   private token: string | null = null;
+  private loaded = false;
+  private store: TokenStore;
 
-  constructor(private creds: AltoCredentials) {}
+  constructor(private creds: AltoCredentials) {
+    this.store = new TokenStore(creds.datafeedId, creds.blobToken);
+  }
 
   get base() {
     return `https://webservices.vebra.com/export/${this.creds.datafeedId}/v${API_VERSION}`;
   }
 
-  private async loadToken() {
-    try {
-      const saved = JSON.parse(await readFile(TOKEN_FILE, 'utf8'));
-      if (saved.feed === this.creds.datafeedId && Date.now() - saved.at < TOKEN_TTL_MS) this.token = saved.token;
-    } catch {
-      /* no cached token */
-    }
-  }
-
-  private async saveToken(token: string) {
-    this.token = token;
-    await mkdir(dirname(TOKEN_FILE), { recursive: true });
-    await writeFile(TOKEN_FILE, JSON.stringify({ feed: this.creds.datafeedId, token, at: Date.now() }));
-  }
-
-  private async clearToken() {
-    this.token = null;
-    await writeFile(TOKEN_FILE, '{}').catch(() => {});
-  }
-
   /** GET a feed URL. Returns the XML text, or null for 204 No Content. */
   async get(url: string): Promise<string | null> {
-    if (this.token === null) await this.loadToken();
+    if (!this.loaded) {
+      this.token = await this.store.load();
+      this.loaded = true;
+    }
 
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const usingToken = this.token !== null;
-      const auth = usingToken ? b64(this.token!) : b64(`${this.creds.username}:${this.creds.password}`);
+    let recheckedStore = false;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const token = this.token;
+      const auth = token !== null ? b64(token) : b64(`${this.creds.username}:${this.creds.password}`);
       const res = await fetch(url, { headers: { Authorization: `Basic ${auth}` } });
 
-      const newToken = res.headers.get('token');
-      if (newToken) await this.saveToken(newToken.trim());
+      const newToken = res.headers.get('token')?.trim();
+      if (newToken) {
+        this.token = newToken;
+        await this.store.save(newToken);
+      }
 
-      if (res.status === 401 && usingToken) {
-        // token expired: ask for a new one with the username and password
-        await this.clearToken();
+      if (res.status === 401 && token !== null && !newToken) {
+        // token expired: forget it and ask for a new one with the username and password
+        await this.store.clear(token);
+        if (this.token === token) this.token = null;
         continue;
+      }
+      if (res.status === 401 && token === null && !recheckedStore) {
+        // another build may have just been issued the token: use it if so
+        recheckedStore = true;
+        const shared = await this.store.load();
+        if (shared) {
+          this.token = shared;
+          continue;
+        }
       }
       if (res.status === 204) return null;
       if (!res.ok) {
         const hint =
-          res.status === 401 ? ' (check ALTO_USERNAME / ALTO_PASSWORD)'
+          // Alto refuses the username and password while a token it issued in
+          // the last hour is still active, and sends no new one until it expires.
+          res.status === 401
+            ? '. Either ALTO_USERNAME / ALTO_PASSWORD are wrong, or a token issued in the last hour is active' +
+              ' but missing from the shared token store (is BLOB_READ_WRITE_TOKEN set?). Alto issues no new' +
+              ' token until it expires, so wait up to an hour and redeploy. The live site keeps the last good build meanwhile.'
           : res.status === 403 || res.status === 404 ? ' (check ALTO_DATAFEED_ID)'
           : '';
         throw new Error(`Alto feed: ${res.status} ${res.statusText} for ${url}${hint}`);
@@ -153,7 +244,7 @@ const FURNISHED: Record<number, Listing['furnishing']> = {
 
 function propertyType(types: string[]): PropertyType {
   const t = types.join(' ').toLowerCase();
-  if (/\broom\b|house ?share|shared house|hmo|flat ?share/.test(t)) return 'room';
+  if (/\broom\b|house ?share|shared house|hmo|multiple occupancy|flat ?share/.test(t)) return 'room';
   if (/bedsit|studio/.test(t)) return 'bedsit';
   if (/flat|apartment|maisonette|penthouse|duplex/.test(t)) return 'flat';
   return 'house';
@@ -356,10 +447,12 @@ export async function fetchAltoListings(creds: AltoCredentials): Promise<AltoLis
 
   const propertyUrls: string[] = [];
   for (const b of branches) {
-    const id = text(b.branchid);
-    const xml = await client.get(`${client.base}/branch/${id}/property`);
+    // Branch URLs end in the client ID (e.g. /branch/45425), not <branchid>.
+    const branchUrl = text(b.url).replace(/^http:/, 'https:').replace(/\/$/, '');
+    if (!branchUrl) continue;
+    const xml = await client.get(`${branchUrl}/property`);
     const list: Node[] = xml ? parser.parse(xml).properties?.property ?? [] : [];
-    propertyUrls.push(...list.map((p) => text(p.url) || `${client.base}/branch/${id}/property/${text(p.prop_id)}`));
+    propertyUrls.push(...list.map((p) => text(p.url) || `${branchUrl}/property/${text(p.prop_id)}`));
   }
 
   const mapped = await mapLimit(propertyUrls, 4, async (url) => {

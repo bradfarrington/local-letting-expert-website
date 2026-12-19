@@ -8,8 +8,10 @@ import { join } from 'node:path';
 // build, so it 404s on the live domain. Set to false to publish them all.
 // (The dev server still shows every page.)
 const HOMEPAGE_ONLY = true;
-// Pages kept in homepage-only mode: the form's no-JavaScript thank-you page.
-const KEEP = ['enquiry-sent'];
+// Pages kept in homepage-only mode: the properties list and every property
+// page (for reviewing the Alto listings), and the form's no-JavaScript
+// thank-you page.
+const KEEP = ['properties', 'enquiry-sent'];
 
 // Removes dev-only pages (src/pages/dev/) from production builds.
 const dropDevPages = {
@@ -64,7 +66,8 @@ export default defineConfig({
   image: {
     remotePatterns: [
       { protocol: 'https', hostname: '**.portalimages.com' },
-      { protocol: 'https', hostname: 'alto-live.s3.amazonaws.com' },
+      // Alto's media buckets (photos are on alto5-alto-media.s3.amazonaws.com)
+      { protocol: 'https', hostname: '**.s3.amazonaws.com' },
       { protocol: 'https', hostname: '**.vebra.com' },
       { protocol: 'https', hostname: '**.jupix.co.uk' },
     ],

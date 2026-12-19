@@ -242,12 +242,57 @@ const FURNISHED: Record<number, Listing['furnishing']> = {
   2: 'unfurnished',
 };
 
-function propertyType(types: string[]): PropertyType {
+function propertyType(types: string[], blurb: string): PropertyType {
   const t = types.join(' ').toLowerCase();
-  if (/\broom\b|house ?share|shared house|hmo|multiple occupancy|flat ?share/.test(t)) return 'room';
-  if (/bedsit|studio/.test(t)) return 'bedsit';
+  const shared = /\broom\b|house ?share|shared house|hmo|multiple occupancy|flat ?share/.test(t);
+  // a self-contained bedsit in an HMO is often typed as the HMO: the text says which
+  if (/bed ?sit|studio/.test(t) || (shared && /\bbed ?sits?\b|\bstudio\b/i.test(blurb))) return 'bedsit';
+  if (shared) return 'room';
   if (/flat|apartment|maisonette|penthouse|duplex/.test(t)) return 'flat';
   return 'house';
+}
+
+/** "Burton-On-Trent" → "Burton-on-Trent", "Stratford-Upon-Avon" → "Stratford-upon-Avon". */
+const tidyTown = (t: string) => t.replace(/-(On|Upon|Under|Le|In|By|De|En)-/g, (m) => m.toLowerCase());
+
+/** Bullets that only repeat what the page already shows (beds and baths, council tax band). */
+const repeatsSpecs = (b: string) =>
+  /^\d+ (double |single )?bed(room)?s?[,&\s]+(and )?\d+ bath(room)?s?$/i.test(b) || /^council tax band [a-h]$/i.test(b);
+
+/** Lines that start with a bullet mark (Alto sometimes turns • into ?). */
+const BULLET_LINE = /^\s*[?•·*\-–]\s+/;
+
+/**
+ * Photo file names Laura gives in Alto ("Bedroom 1.2.png") as a short caption
+ * ("Bedroom 1"); camera and phone names ("IMG_1234", "WhatsApp Image …") give "".
+ */
+export function photoCaption(name: string): string {
+  const c = name
+    .replace(/\.(jpe?g|png|webp|heic|gif)$/i, '')
+    .replace(/(\s\d+)\.\d+$/, '$1') // "Bedroom 1.2" → "Bedroom 1" (a second shot of it)
+    .replace(/[_]+/g, ' ')
+    .trim();
+  if (/^(photo|image|picture|img|dsc|pxl|whatsapp|screenshot|mvimg)\b|^(photo|image|picture|img)?[\s-]*\d*$/i.test(c)) return '';
+  return c;
+}
+
+/** How well a photo, by its caption, works as the cover (higher is better). */
+function coverScore(caption: string): number {
+  const c = caption.toLowerCase();
+  if (/exterior|front|outside|building|view|street|aerial/.test(c)) return 4;
+  if (/living|lounge|reception|sitting|dining|open plan/.test(c)) return 3;
+  if (/kitchen/.test(c)) return 2;
+  if (/bath|wc|toilet|en-?suite|shower|cloak|utility|hall|landing|floor ?plan/.test(c)) return 0;
+  return 1;
+}
+
+/** Alto keeps photos in upload (often file name) order; put the best captioned one first. */
+function withBestCover(photos: AltoFile[]): AltoFile[] {
+  const scored = photos.map((f, i) => ({ f, i, score: coverScore(photoCaption(f.caption)) }));
+  if (!scored.length || scored.every((s) => !photoCaption(s.f.caption))) return photos; // no names to go on
+  const best = scored.reduce((a, b) => (b.score > a.score ? b : a));
+  if (best.score <= scored[0].score) return photos;
+  return [best.f, ...photos.filter((_, i) => i !== best.i)];
 }
 
 /** EPC band from the energy efficiency rating (SAP points). */
@@ -326,7 +371,7 @@ function mapProperty(p: Node): AltoListing | null {
 
   const a = p.address ?? {};
   const street = text(a.street) || text(a.display).split(',')[0] || 'Property';
-  const town = text(a.town) || text(a.locality);
+  const town = tidyTown(text(a.town) || text(a.locality));
   const postcode = text(a.postcode).toUpperCase();
 
   // price: pw / pcm / pppw / pq / pa
@@ -336,34 +381,57 @@ function mapProperty(p: Node): AltoListing | null {
   if (rent === 'pa') { price = Math.round(price / 12); priceQualifier = 'pcm'; }
   if (rent === 'pq') { price = Math.round(price / 3); priceQualifier = 'pcm'; }
 
+  // room-by-room paragraphs (type 0 = standard; 1 = EPC, 2 = disclaimer). Lines
+  // that start with a bullet mark are really key features, so they move there,
+  // and other text in a paragraph with no measurements joins the description.
+  const bulletFeatures: string[] = [];
+  const extraText: string[] = [];
+  const rooms = (p.paragraphs?.paragraph ?? [])
+    .filter((r: Node) => !r['@type'] || r['@type'] === '0')
+    .map((r: Node) => {
+      const lines = text(r.text).split(/<br\s*\/?>|\r?\n/i).map((l) => l.replace(/<[^>]+>/g, '').trim()).filter(Boolean);
+      const bullets = lines.filter((l) => BULLET_LINE.test(l)).map((l) => l.replace(BULLET_LINE, '').trim());
+      const rest = lines.filter((l) => !BULLET_LINE.test(l));
+      const size = text(r.dimensions?.mixed) || text(r.dimensions?.imperial) || text(r.dimensions?.metric) || undefined;
+      bulletFeatures.push(...bullets);
+      if (bullets.length && !size) {
+        extraText.push(...rest);
+        return null;
+      }
+      return { name: text(r.name), size, text: rest.join(' ') || undefined };
+    })
+    .filter((r: { name: string } | null): r is { name: string; size?: string; text?: string } => !!r?.name);
+
+  const features = [...new Set([...(p.bullets?.bullet ?? []).map(text), ...bulletFeatures])].filter(
+    (f) => f && !repeatsSpecs(f),
+  );
+  const blurb = [...features, text(p.description), ...extraText].join(' ');
+
   const types = (p.type ?? []).map(text).filter(Boolean);
-  const type = propertyType(types);
+  const type = propertyType(types, blurb);
   const beds = num(p.bedrooms);
   const bathCount = num(p.bathrooms);
-  // 0 bathrooms: shared for a room or bedsit, otherwise not filled in
-  const baths = bathCount > 0 ? bathCount : type === 'room' || type === 'bedsit' ? null : undefined;
+  // 0 bathrooms, or the text says it's shared: shared for a room or bedsit; otherwise not filled in
+  const sharedBath = (type === 'room' || type === 'bedsit') && (bathCount === 0 || /shared bath(room)?/i.test(blurb));
+  const baths = sharedBath ? null : bathCount > 0 ? bathCount : undefined;
+  // floor area, for whole homes only (a room's figure is usually the whole house)
+  const areas: Node[] = [].concat(p.area ?? []);
+  const sqftArea = areas.find((ar) => String(ar['@unit']).toLowerCase() === 'sqft');
+  const sqmArea = areas.find((ar) => String(ar['@unit']).toLowerCase() === 'sqm');
+  const sqft =
+    type === 'room' || type === 'bedsit'
+      ? 0
+      : num(sqftArea?.max) || num(sqftArea?.min) || Math.round((num(sqmArea?.max) || num(sqmArea?.min)) * 10.764);
   const furnishing = FURNISHED[num(p.furnished)];
 
   // description: the first sentence becomes the page heading
-  const desc = paragraphs(text(p.description));
+  const desc = [...paragraphs(text(p.description)), ...extraText];
   const lead = desc.length ? firstSentence(desc[0]) : null;
   const headline = lead ?? `${summaryLine(type, beds, furnishing)} to rent on ${street}, ${town}.`;
   if (lead) {
     desc[0] = desc[0].slice(lead.length).trim();
     if (!desc[0]) desc.shift();
   }
-
-  // room-by-room paragraphs (type 0 = standard; 1 = EPC, 2 = disclaimer)
-  const rooms = (p.paragraphs?.paragraph ?? [])
-    .filter((r: Node) => !r['@type'] || r['@type'] === '0')
-    .map((r: Node) => ({
-      name: text(r.name),
-      size: text(r.dimensions?.mixed) || text(r.dimensions?.imperial) || text(r.dimensions?.metric) || undefined,
-      text: text(r.text) || undefined,
-    }))
-    .filter((r: { name: string }) => r.name);
-
-  const features = (p.bullets?.bullet ?? []).map(text).filter(Boolean);
 
   const files: Node[] = (p.files?.file ?? []).filter((f: Node) => text(f.url));
   const filesOfType = (t: number) =>
@@ -376,10 +444,13 @@ function mapProperty(p: Node): AltoListing | null {
     ...filesOfType(9).map((f) => ({ label: 'Energy performance certificate', url: f.url })),
   ];
 
-  const parking = p.parking != null && bool(p.parking);
-  const garden = p.garden != null && bool(p.garden);
-  const billsIncluded = [...features, text(p.description)].some((f) => /bills (are )?included/i.test(f));
-  const extra = billsIncluded ? 'bills included' : parking ? 'parking' : garden ? 'garden' : undefined;
+  // one extra for cards: from Alto's fields, or else the features and description
+  const says = (re: RegExp) => re.test(blurb);
+  const billsIncluded = says(/bills (are )?included|all bills|inclusive of (all )?bills/i);
+  const parking = (p.parking != null && bool(p.parking)) || says(/\bparking (space|available|included)|allocated parking|off[- ]road parking|driveway|garage\b|parking spaces?/i);
+  const garden = (p.garden != null && bool(p.garden)) || says(/\b(rear|front|private|enclosed|south[- ]facing)? ?garden\b/i);
+  const balcony = says(/\bbalcony\b/i);
+  const extra = billsIncluded ? 'bills included' : parking ? 'parking' : garden ? 'garden' : balcony ? 'balcony' : undefined;
 
   const ctBand = text(p.council_tax?.band);
   const lat = num(p.latitude);
@@ -406,6 +477,7 @@ function mapProperty(p: Node): AltoListing | null {
     beds,
     baths,
     receptions: num(p.receptions) || undefined,
+    sqft: sqft || undefined,
     epc: epcBand(num(p.hip?.energy_performance?.energy_efficiency?.current)),
     councilTax: ctBand && ctBand !== 'TBC' ? ctBand : undefined,
     furnishing,
@@ -416,7 +488,7 @@ function mapProperty(p: Node): AltoListing | null {
     listedAt: isoDate(p.uploaded) ?? isoDate(p.instructed) ?? new Date().toISOString().slice(0, 10),
     lat: lat || undefined,
     lng: lng || undefined,
-    photoFiles: filesOfType(0),
+    photoFiles: withBestCover(filesOfType(0)),
     floorplanFiles: filesOfType(2),
   };
 }

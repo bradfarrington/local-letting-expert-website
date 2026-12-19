@@ -7,7 +7,7 @@
 
 import { getImage, inferRemoteSize } from 'astro:assets';
 import { dummyListings } from '../data/dummy-listings';
-import { altoCredentials, fetchAltoListings, type AltoFile } from './alto';
+import { altoCredentials, fetchAltoListings, photoCaption, type AltoFile } from './alto';
 
 export interface Photo {
   /** local photos: path without the size suffix, e.g. /assets/img/listings/<slug>/1 */
@@ -116,8 +116,6 @@ async function loadListings(): Promise<Listing[]> {
   });
 }
 
-/** Captions Alto adds by default ("Photo 1", "Image 3", file names) aren't useful alt text. */
-const usefulCaption = (c: string) => c && !/^(photo|image|picture|img)?[\s_-]*\d*(\.\w+)?$/i.test(c) && !/\.(jpe?g|png|webp)$/i.test(c);
 
 async function toPhotos(files: AltoFile[], fallbackAlt: (i: number) => string): Promise<Photo[]> {
   const photos = await Promise.all(
@@ -134,7 +132,7 @@ async function toPhotos(files: AltoFile[], fallbackAlt: (i: number) => string): 
           urls: { 640: await at(640), 1280: await at(1280) },
           width,
           height: Math.round(width * ratio),
-          alt: usefulCaption(f.caption) ? f.caption : fallbackAlt(i),
+          alt: photoCaption(f.caption) ? `${photoCaption(f.caption)}, ${fallbackAlt(i).split(',')[0]}` : fallbackAlt(i),
         };
       } catch (err) {
         console.warn(`[listings] Skipping a photo that couldn't be read: ${f.url}`, err);
@@ -163,9 +161,11 @@ export const monthlyRent = (l: Listing) =>
   l.priceQualifier === 'pw' ? Math.round((l.price * 52) / 12) : l.price;
 
 export function specLine(l: Listing): string {
-  const parts = [`${l.beds} bed`];
+  // a room or bedsit is one bedroom by definition: say whether the bathroom is shared
+  const single = l.type === 'room' || l.type === 'bedsit';
+  const parts = single ? [] : [`${l.beds} bed`];
   if (l.baths === null) parts.push('shared bath');
-  else if (l.baths) parts.push(`${l.baths} bath`);
+  else if (l.baths) parts.push(single ? 'own bath' : `${l.baths} bath`);
   if (l.extra) parts.push(l.extra);
   return parts.join(' · ');
 }

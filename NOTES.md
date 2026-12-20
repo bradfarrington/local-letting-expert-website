@@ -1,6 +1,6 @@
 # Where we're up to: pick back up here
 
-_Last updated 19 December 2026._
+_Last updated 20 December 2026._
 
 > **Homepage-only mode is ON** (since 18 Dec 2026, so Laura can review the homepage on its own domain). Every page except the homepage, the properties list and property pages (added 19 Dec 2026, to review the Alto listings), 404 and the form thank-you page is left out of the build, so it 404s online. The dev server still shows all of them. To publish everything, set `HOMEPAGE_ONLY = false` in `astro.config.mjs` and push.
 
@@ -17,15 +17,16 @@ _Last updated 19 December 2026._
    - If SMTP fails with an authentication error, SMTP AUTH is probably off for the mailbox (turn it on in GoDaddy's Email & Office dashboard), or two-step sign-in is blocking it.
    - Fallback: Resend (`RESEND_API_KEY` + `ENQUIRY_FROM`, plus its DNS records at GoDaddy). No code change.
    - Microsoft is retiring password-based SMTP (final date to be announced in the second half of 2027), so plan to move to Resend before then.
-3. **Small launch extras:** a sitemap (`@astrojs/sitemap`) and `robots.txt`, a social share image, and a final accessibility and speed pass (Lighthouse).
+3. **Launch extras: done 20 Dec 2026.** `sitemap.xml` is written from the pages actually built (homepage-only mode respected, noindex pages left out; an inline integration in `astro.config.mjs`). `public/robots.txt` points to it. `laura.thedigicraft.co.uk` sends `X-Robots-Tag: noindex` (in `vercel.json`) so the review domain stays out of Google. Default share image: `public/assets/img/share-1200x630.jpg` (hero photo + logo). Lighthouse (mobile) on home, properties and a property page: Performance 98–99, Accessibility 100, Best practices 100, SEO 100.
 4. **Landlord fees page** (`/landlord-fees/`): waiting on Laura's fees. The footer already links to it, and it 404s until then.
-5. **Alto listings feed:** working locally against her real feed (19 Dec 2026). **Next: add the three Alto details in Vercel and redeploy.**
+5. **Alto listings feed:** live since 19 Dec 2026 (Alto details set in Vercel, Production only; tick Preview too if preview deploys should show real listings).
    - `src/lib/alto.ts` reads the Alto Client Feed Export API (v13, XML). `getListings()` uses it when `ALTO_DATAFEED_ID`, `ALTO_USERNAME` and `ALTO_PASSWORD` are set. It downloads and resizes photos at build time, and shows rooms, floorplans, documents and the fees note on property pages. Statuses: To let shows; Under offer, Reserved and Let agreed get a badge; Let and Not marketed are hidden.
    - Tested against the real feed on 19 Dec 2026: 3 listings (Church Street, Waterfront Walk, Kingsley Road), all with photos and a PDF brochure. Brad's local `.env` holds the details (gitignored). The feed is one branch, Tamworth (firm 84157, branch 1, client ID 45425). Its URLs use the client ID, not the branch ID. Photos come from `alto5-alto-media.s3.amazonaws.com`.
    - A listing with no photos in Alto yet is left off the site (the build log warns), instead of breaking the build.
    - Without the credentials every build, production included, uses the dummy listings (the build log warns). **The Alto details must be set in Vercel before go-live.**
    - Alto tokens last an hour. While one is active, Alto rejects the username and password (401) and won't issue another (tested 19 Dec 2026). So every build shares one token: it's kept in a private Vercel Blob store (`local-letting-expert-alto-token`, London; `BLOB_READ_WRITE_TOKEN`, set automatically on Vercel and copied into the local `.env`) plus a disk copy in `node_modules/.cache/alto/`. The newest valid copy wins. A local build without `BLOB_READ_WRITE_TOKEN` can still block Vercel builds for up to an hour (the build error says so); the live site keeps the last good build.
-   - Still to do: rebuild on a schedule so listings refresh (Vercel cron → deploy hook; check the Vercel plan, because Hobby only allows daily crons).
+   - **Listings refresh** (built 20 Dec 2026): each production build saves a fingerprint of the listings (`alto/fingerprint.json` in the Blob store). `api/refresh-listings.ts` compares Alto's current list against it and calls the deploy hook only if something changed (a failed build leaves the old fingerprint, so the next check retries). It's called hourly 6am–10pm by GitHub Actions (`.github/workflows/refresh-listings.yml`) and daily at 06:00 UTC by Vercel cron (`vercel.json`, which works on the Hobby plan). Needs, on Vercel: `DEPLOY_HOOK_URL` (Settings → Git → Deploy Hooks, branch `main`) and `CRON_SECRET`. On GitHub: secret `CRON_SECRET` (same value) and variable `SITE_URL` (change it to `https://locallettingexpert.com` at go-live). Tested locally against the real feed (changed → hook called; unchanged → nothing).
+   - **A dev server started before `BLOB_READ_WRITE_TOKEN` was in `.env` keeps Alto's token to itself** and locks every build out for up to an hour (happened 20 Dec 2026). Restart dev servers after changing `.env`.
 6. **Go live:** first check the Alto details are set in Vercel (Production) and the latest deploy shows her real listings, not the dummy ones. Then: Laura reviews the preview, then point `locallettingexpert.com` at Vercel (DNS at GoDaddy). **Don't touch the MX records**, because her Microsoft 365 email depends on them.
 
 ## Waiting on Laura

@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { readdir, rm, rmdir } from 'node:fs/promises';
+import { readdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -56,12 +56,44 @@ const homepageOnly = {
   },
 };
 
+// Writes sitemap.xml from the pages actually built (so homepage-only mode is
+// respected), leaving out noindex pages. Runs after homepageOnly.
+const SITE = 'https://locallettingexpert.com';
+const sitemap = {
+  name: 'sitemap',
+  hooks: {
+    'astro:build:done': async ({ dir, logger }) => {
+      const root = fileURLToPath(dir);
+      const urls = [];
+      const walk = async (folder, rel) => {
+        for (const entry of await readdir(folder, { withFileTypes: true })) {
+          if (entry.isDirectory()) {
+            if (rel === '' && ['_astro', 'assets', 'dev'].includes(entry.name)) continue;
+            await walk(join(folder, entry.name), rel + entry.name + '/');
+          } else if (entry.name === 'index.html') {
+            const html = await readFile(join(folder, entry.name), 'utf8');
+            if (!/<meta name="robots" content="[^"]*noindex/.test(html)) urls.push(rel);
+          }
+        }
+      };
+      await walk(root, '');
+      urls.sort((a, b) => a.length - b.length || a.localeCompare(b));
+      const body = urls.map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n');
+      await writeFile(
+        join(root, 'sitemap.xml'),
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`,
+      );
+      logger.info(`sitemap.xml: ${urls.length} pages`);
+    },
+  },
+};
+
 export default defineConfig({
-  site: 'https://locallettingexpert.com',
+  site: SITE,
   // The live WordPress site uses trailing slashes; keep URLs identical.
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [dropDevPages, homepageOnly],
+  integrations: [dropDevPages, homepageOnly, sitemap],
   // Listing photos from the Alto feed are downloaded and resized at build time.
   image: {
     remotePatterns: [

@@ -2,23 +2,86 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": true,
   "redirects": [
-    { "source": "/contact/", "destination": "/contact-us/", "permanent": true },
-    { "source": "/news-guides/", "destination": "/landlords/", "permanent": true },
-    { "source": "/are-you-ready-for-the-new-epc-rules-what-landlords-need-to-know/", "destination": "/landlords/", "permanent": true },
-    { "source": "/getting-your-property-ready-to-let-a-landlords-pre-tenancy-checklist/", "destination": "/landlords/", "permanent": true },
-    { "source": "/first-time-landlord-heres-what-no-one-tells-you-about-letting-your-property/", "destination": "/landlords/", "permanent": true },
-    { "source": "/how-to-let-your-property-in-the-midlands-a-straight-talking-landlords-guide/", "destination": "/landlords/", "permanent": true },
-    { "source": "/a-landlords-quick-guide-to-letting-your-property-in-tamworth/", "destination": "/landlords/", "permanent": true },
-    { "source": "/the-renters-reform-bill-what-landlords-need-to-know-in-2025/", "destination": "/landlords/", "permanent": true }
+    {
+      "source": "/contact/",
+      "destination": "/contact-us/",
+      "permanent": true
+    },
+    {
+      "source": "/news-guides/",
+      "destination": "/landlords/",
+      "permanent": true
+    },
+    {
+      "source": "/are-you-ready-for-the-new-epc-rules-what-landlords-need-to-know/",
+      "destination": "/landlords/",
+      "permanent": true
+    },
+    {
+      "source": "/getting-your-property-ready-to-let-a-landlords-pre-tenancy-checklist/",
+      "destination": "/landlords/",
+      "permanent": true
+    },
+    {
+      "source": "/first-time-landlord-heres-what-no-one-tells-you-about-letting-your-property/",
+      "destination": "/landlords/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-let-your-property-in-the-midlands-a-straight-talking-landlords-guide/",
+      "destination": "/landlords/",
+      "permanent": true
+    },
+    {
+      "source": "/a-landlords-quick-guide-to-letting-your-property-in-tamworth/",
+      "destination": "/landlords/",
+      "permanent": true
+    },
+    {
+      "source": "/the-renters-reform-bill-what-landlords-need-to-know-in-2025/",
+      "destination": "/landlords/",
+      "permanent": true
+    }
   ],
   "headers": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "laura.thedigicraft.co.uk"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/_astro/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/assets/img/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/refresh-listings",
+      "schedule": "0 6 * * *"
     }
   ]
 }

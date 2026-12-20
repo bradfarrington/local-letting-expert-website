@@ -1,0 +1,30 @@
+# Checks Laura's Alto listings hourly (about 6am–10pm UK time) and rebuilds the
+# site if they've changed. The check itself is api/refresh-listings.ts; it
+# only rebuilds when something changed, so most runs do nothing.
+#
+# Needs, in GitHub → Settings → Secrets and variables → Actions:
+#   secret   CRON_SECRET  same value as in Vercel
+#   variable SITE_URL     e.g. https://laura.thedigicraft.co.uk (the live domain at go-live)
+#
+# GitHub pauses scheduled workflows in public repos after 60 days with no
+# commits; the daily Vercel cron in vercel.json keeps listings fresh meanwhile.
+name: Refresh listings
+
+on:
+  schedule:
+    - cron: '7 6-21 * * *'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check Alto for changes
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          curl -sS --fail-with-body --max-time 90 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${SITE_URL%/}/api/refresh-listings"

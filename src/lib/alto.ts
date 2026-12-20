@@ -25,6 +25,8 @@ import type { Listing, PropertyType } from './listings';
 const API_VERSION = 13;
 const TOKEN_FILE = 'node_modules/.cache/alto/token.json';
 const TOKEN_BLOB = 'alto/token.json';
+/** What the last production build saw (prop_id@lastchanged, sorted). api/refresh-listings.ts compares against it. */
+export const FINGERPRINT_BLOB = 'alto/fingerprint.json';
 const TOKEN_TTL_MS = 55 * 60 * 1000; // tokens last an hour; leave a margin
 
 export interface AltoCredentials {
@@ -120,6 +122,23 @@ class TokenStore {
     const [blob, disk] = await Promise.all([this.readBlob(), this.readDisk()]);
     if (blob?.token === token) await this.writeBlob({});
     if (disk?.token === token) await this.writeDisk({}).catch(() => {});
+  }
+}
+
+/** Records which listing versions the live site was built from (production builds only). */
+async function saveFingerprint(creds: AltoCredentials, versions: string[]) {
+  if (!creds.blobToken) return;
+  try {
+    await blobPut(FINGERPRINT_BLOB, JSON.stringify({ fingerprint: [...versions].sort().join(','), at: Date.now() }), {
+      access: 'private',
+      token: creds.blobToken,
+      allowOverwrite: true,
+      addRandomSuffix: false,
+      contentType: 'application/json',
+      cacheControlMaxAge: 60,
+    });
+  } catch (err) {
+    console.warn('[alto] Could not save the listings fingerprint:', (err as Error).message);
   }
 }
 
@@ -518,6 +537,7 @@ export async function fetchAltoListings(creds: AltoCredentials): Promise<AltoLis
   const branches: Node[] = branchXml ? parser.parse(branchXml).branches?.branch ?? [] : [];
 
   const propertyUrls: string[] = [];
+  const seenVersions: string[] = [];
   for (const b of branches) {
     // Branch URLs end in the client ID (e.g. /branch/45425), not <branchid>.
     const branchUrl = text(b.url).replace(/^http:/, 'https:').replace(/\/$/, '');
@@ -525,7 +545,9 @@ export async function fetchAltoListings(creds: AltoCredentials): Promise<AltoLis
     const xml = await client.get(`${branchUrl}/property`);
     const list: Node[] = xml ? parser.parse(xml).properties?.property ?? [] : [];
     propertyUrls.push(...list.map((p) => text(p.url) || `${branchUrl}/property/${text(p.prop_id)}`));
+    seenVersions.push(...list.map((p) => `${text(p.prop_id)}@${text(p.lastchanged)}`));
   }
+  if (process.env.VERCEL_ENV === 'production') await saveFingerprint(creds, seenVersions);
 
   const mapped = await mapLimit(propertyUrls, 4, async (url) => {
     const xml = await client.get(url.replace(/^http:/, 'https:'));

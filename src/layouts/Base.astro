@@ -15,7 +15,7 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description, ogImage = '/assets/img/hero-living-room-1600.webp', preloadImage, noindex } = Astro.props;
+const { title, description, ogImage = '/assets/img/share-1200x630.jpg', preloadImage, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 const schema = {
@@ -56,6 +56,9 @@ const schema = {
   <meta property="og:description" content={description}>
   <meta property="og:image" content={new URL(ogImage, Astro.site)}>
   <meta property="og:url" content={canonical}>
+  <meta property="og:site_name" content="Local Letting Expert">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
 
   {preloadImage && (
     <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes}>

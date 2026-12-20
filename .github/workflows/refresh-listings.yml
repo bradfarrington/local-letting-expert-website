@@ -27,4 +27,4 @@ jobs:
         run: |
           curl -sS --fail-with-body --max-time 90 \
             -H "Authorization: Bearer $CRON_SECRET" \
-            "${SITE_URL%/}/api/refresh-listings"
+            "${SITE_URL%/}/api/refresh-listings/"

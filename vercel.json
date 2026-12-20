@@ -80,7 +80,7 @@
   ],
   "crons": [
     {
-      "path": "/api/refresh-listings",
+      "path": "/api/refresh-listings/",
       "schedule": "0 6 * * *"
     }
   ]

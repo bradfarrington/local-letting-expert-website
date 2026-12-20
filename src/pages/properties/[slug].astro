@@ -211,7 +211,7 @@ const schema = {
       <p>{letAgreed
         ? 'Leave your details and we’ll let you know when something similar comes up.'
         : 'Leave your details and we’ll call to find a time that suits you.'}</p>
-      <form class="enquiry-form" method="post" action="/api/enquiry" data-enquiry
+      <form class="enquiry-form" method="post" action="/api/enquiry/" data-enquiry
             data-success-title={letAgreed ? 'Thanks, we’ll keep you posted' : 'Thanks, we’ll be in touch'}
             data-success-text={letAgreed ? 'We’ll let you know when something similar comes up.' : 'We’ll call you soon to arrange a time for your viewing.'}>
         <SpamTrap />

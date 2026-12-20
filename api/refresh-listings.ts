@@ -1,4 +1,4 @@
-// GET /api/refresh-listings: rebuilds the site when Laura's Alto listings change.
+// GET /api/refresh-listings/ (trailing slash: the site redirects without it): rebuilds the site when Laura's Alto listings change.
 //
 // The site is static, so listings only update when it's rebuilt. Each
 // production build saves a fingerprint of the listings it used (each

@@ -27,7 +27,10 @@ const TOKEN_FILE = 'node_modules/.cache/alto/token.json';
 const TOKEN_BLOB = 'alto/token.json';
 /** What the last production build saw (prop_id@lastchanged, sorted). api/refresh-listings.ts compares against it. */
 export const FINGERPRINT_BLOB = 'alto/fingerprint.json';
-const TOKEN_TTL_MS = 55 * 60 * 1000; // tokens last an hour; leave a margin
+// Alto tokens last about an hour, but Alto refuses a new sign-in until the old
+// one has really expired, so a saved token is always tried first and only a
+// 401 retires it. This limit just skips tokens that are clearly stale.
+const TOKEN_TTL_MS = 3 * 60 * 60 * 1000;
 
 export interface AltoCredentials {
   datafeedId: string;

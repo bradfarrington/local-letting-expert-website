@@ -24,7 +24,7 @@ import { get, put } from '@vercel/blob';
 
 const TOKEN_BLOB = 'alto/token.json';
 const FINGERPRINT_BLOB = 'alto/fingerprint.json';
-const TOKEN_TTL_MS = 55 * 60 * 1000;
+const TOKEN_TTL_MS = 3 * 60 * 60 * 1000; // try a saved token until Alto rejects it (see src/lib/alto.ts)
 
 const env = (k: string) => process.env[k]?.trim() || '';
 const json = (body: unknown, status = 200) =>

@@ -92,6 +92,8 @@ export default defineConfig({
   site: SITE,
   // The live WordPress site uses trailing slashes; keep URLs identical.
   trailingSlash: 'always',
+  // Astro's dev toolbar (bottom of the page on the dev server only)
+  devToolbar: { enabled: false },
   build: { format: 'directory' },
   integrations: [dropDevPages, homepageOnly, sitemap],
   // Listing photos from the Alto feed are downloaded and resized at build time.

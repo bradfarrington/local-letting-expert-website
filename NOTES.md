@@ -37,7 +37,7 @@ _Last updated 21 December 2026._
 - [ ] Redress scheme name and membership number, client money protection scheme, and deposit protection scheme. These go in `compliance` in `src/data/site.ts`; pages show gold "To confirm" markers until then.
 - [x] Tenant maintenance portal: Alto's PropertyFile, https://completed.propertyfile.co.uk/ (21 Dec 2026). "Report a repair" links there.
 - [ ] The Property Ombudsman membership number (scheme set 21 Dec 2026; the number shows a "To confirm" marker).
-- [ ] Confirm the office address: **19 Kepler** (what she told Brad; now on the site) or **47 Kepler** (her Google profile, Zoopla, The Property Ombudsman and her current site all say 47).
+- [ ] **New office address** (she's moving; 21 Dec 2026). The address, maps and postal details are hidden everywhere (`showAddress: false` in `src/data/site.ts`). Put the new address there and set it to `true`. Old notes: **19 Kepler** (what she told Brad; now on the site) or **47 Kepler** (her Google profile, Zoopla, The Property Ombudsman and her current site all say 47).
 - [ ] Phone numbers: the site uses 07383 867588 (as her Google profile). Zoopla shows 01827 796407 and The Property Ombudsman 07900 981661. Check which she wants listed.
 - [ ] Confirm the email address: `.com` is used everywhere. Her `.co.uk` domain has no email at all.
 - [ ] Whether her current WordPress form emails her or only saves to WordPress (Avada → Forms), so nothing gets missed at switchover.

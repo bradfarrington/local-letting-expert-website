@@ -17,7 +17,7 @@ const enquiryTypes = [
 ---
 <Base
   title="Contact us | Local Letting Expert, Tamworth"
-  description={`Call ${site.phone}, email ${site.email} or send us a message. Local Letting Expert, ${site.address.lines.join(', ')}, ${site.address.postcode}.`}
+  description={`Call ${site.phone}, email ${site.email} or send us a message. Local Letting Expert, ${site.showAddress ? `${site.address.lines.join(', ')}, ${site.address.postcode}` : 'Tamworth'}.`}
 >
   <PageHeader
     slot="header"
@@ -38,7 +38,7 @@ const enquiryTypes = [
             <dt>Email</dt>
             <dd><a class="contact__big contact__big--email" href={`mailto:${site.email}`}>{site.email}</a></dd>
           </div>
-          <div>
+          {site.showAddress && <div>
             <dt>Office</dt>
             <dd>
               <address>
@@ -46,7 +46,7 @@ const enquiryTypes = [
                 {site.address.postcode}
               </address>
             </dd>
-          </div>
+          </div>}
           <div>
             <dt>Opening hours</dt>
             <dd>
@@ -54,10 +54,12 @@ const enquiryTypes = [
             </dd>
           </div>
         </dl>
-        <div class="contact__map">
-          <iframe src={office.src} title="Map showing the Local Letting Expert office in Tamworth" loading="lazy"></iframe>
-        </div>
-        <p><a class="text-link text-link--dark" href={office.link} rel="noopener">Open in a larger map</a></p>
+        {site.showAddress && <>
+          <div class="contact__map">
+            <iframe src={office.src} title="Map showing the Local Letting Expert office in Tamworth" loading="lazy"></iframe>
+          </div>
+          <p><a class="text-link text-link--dark" href={office.link} rel="noopener">Open in a larger map</a></p>
+        </>}
       </div>
 
       <div class="contact__form-wrap">

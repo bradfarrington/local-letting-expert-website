@@ -80,8 +80,8 @@ const why = [
     </div>
   </section>
 
-  <!-- OFFICE -->
-  <section class="panel-section panel-section--second" aria-labelledby="ab-office">
+  <!-- OFFICE (hidden while she moves: site.showAddress) -->
+  {site.showAddress && <section class="panel-section panel-section--second" aria-labelledby="ab-office">
     <div class="wrap">
       <div class="panel panel--image-right">
         <div class="panel__text">
@@ -98,7 +98,7 @@ const why = [
         </div>
       </div>
     </div>
-  </section>
+  </section>}
 
   <CtaBand title="Looking for lettings support you can rely on?">
     <p>Call Laura on <a href={site.phoneHref}>{site.phone}</a> or send us a message. We usually reply the same day.</p>

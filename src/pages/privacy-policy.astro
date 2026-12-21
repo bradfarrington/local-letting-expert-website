@@ -18,7 +18,7 @@ import { site } from '../data/site';
   <ul>
     <li>Email: <a href={`mailto:${site.email}`}>{site.email}</a></li>
     <li>Phone: <a href={site.phoneHref}>{site.phone}</a></li>
-    <li>Post: {site.address.lines.join(', ')}, {site.address.postcode}</li>
+    {site.showAddress && <li>Post: {site.address.lines.join(', ')}, {site.address.postcode}</li>}
   </ul>
 
   <h2>What we collect</h2>

@@ -33,7 +33,7 @@ interface PlaceReview {
 }
 
 // Her profile, as Google names it (Google Knowledge Graph id /g/11mf07pbwf).
-const PLACE_QUERY = 'Local Letting Expert, Kepler, Lichfield Road Industrial Estate, Tamworth B79 7XE';
+const PLACE_QUERY = 'Local Letting Expert, Tamworth';
 
 let foundPlaceId = '';
 async function findPlaceId(key: string): Promise<string> {

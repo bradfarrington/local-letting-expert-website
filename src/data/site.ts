@@ -11,6 +11,11 @@ export const site = {
   email: 'info@locallettingexpert.com',
   area: 'Tamworth',
   strapline: 'Fully managed lettings across Tamworth and the surrounding area.',
+  /**
+   * Hidden while Laura moves office (21 Dec 2026): no address, map or postal
+   * details anywhere on the site. Put the new address below, then set true.
+   */
+  showAddress: false,
   address: {
     lines: ['19 Kepler', 'Lichfield Road Industrial Estate', 'Tamworth'],
     postcode: 'B79 7XE',

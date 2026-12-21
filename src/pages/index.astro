@@ -4,6 +4,8 @@ import HomeHero from '../components/HomeHero.astro';
 import HomesCarousel from '../components/HomesCarousel.astro';
 import CtaBand from '../components/CtaBand.astro';
 import ValuationPanel from '../components/ValuationPanel.astro';
+import Reviews from '../components/Reviews.astro';
+import { googleRating } from '../data/reviews';
 import { getLatestListings } from '../lib/listings';
 import { site, contactHref } from '../data/site';
 
@@ -36,7 +38,7 @@ const listings = await getLatestListings(6);
              alt="Brass house keys on a navy keyring beside a signed tenancy agreement">
       </div>
 
-      <div class="proof" data-google-reviews="proof">
+      <div class="proof">
         <figure class="proof__quote">
           <span class="proof__avatar" aria-hidden="true">MH</span>
           <div>
@@ -47,13 +49,9 @@ const listings = await getLatestListings(6);
         <dl class="proof__stats">
           <div><dt>Years in estate agency</dt><dd>15+</dd></div>
           <div><dt>Years dedicated to lettings</dt><dd>6</dd></div>
-          <div data-google-rating hidden><dt>Google rating</dt><dd></dd></div>
+          <div><dt>Google rating, {googleRating.count} reviews</dt><dd>{googleRating.rating.toFixed(1)}</dd></div>
         </dl>
       </div>
-      <script>
-        import { initGoogleReviews } from '../scripts/google-reviews';
-        initGoogleReviews();
-      </script>
     </div>
   </section>
 
@@ -91,6 +89,9 @@ const listings = await getLatestListings(6);
     <HomesCarousel listings={listings} start={1} />
     <p class="homes__all"><a class="text-link text-link--dark" href="/properties/">See all properties</a></p>
   </section>
+
+  <!-- REVIEWS -->
+  <Reviews />
 
   <!-- PANEL: VALUATION -->
   <ValuationPanel />

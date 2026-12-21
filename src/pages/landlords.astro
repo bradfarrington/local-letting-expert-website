@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import ValuationPanel from '../components/ValuationPanel.astro';
-import Quote from '../components/Quote.astro';
+import Reviews from '../components/Reviews.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site, contactHref } from '../data/site';
 
@@ -109,12 +109,7 @@ const extras = [
     </div>
   </section>
 
-  <Quote
-    quote="As a first-time landlord, I wasn’t sure where to start. But the team at Local Letting Expert took care of everything, from finding tenants to managing repairs. Couldn’t ask for better support!"
-    name="Michael H."
-    detail="First-time landlord, Tamworth"
-    google
-  />
+  <Reviews />
 
   <!-- FEES (legally required to be easy to find) -->
   <section class="notice-band" aria-labelledby="ll-fees">

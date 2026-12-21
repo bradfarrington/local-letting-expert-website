@@ -47,6 +47,12 @@ const enquiryTypes = [
               </address>
             </dd>
           </div>
+          <div>
+            <dt>Opening hours</dt>
+            <dd>
+              {site.hours.map((h) => <>{h.days}: {h.time}<br /></>)}
+            </dd>
+          </div>
         </dl>
         <div class="contact__map">
           <iframe src={office.src} title="Map showing the Local Letting Expert office in Tamworth" loading="lazy"></iframe>

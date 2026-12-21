@@ -75,11 +75,11 @@ import { site, compliance, contactHref } from '../data/site';
   <dl class="memberships">
     <div>
       <dt>Redress scheme</dt>
-      <dd><ToConfirm value={compliance.redressScheme} what="redress scheme" />{compliance.redressMembershipNo && <>, membership number {compliance.redressMembershipNo}</>}</dd>
+      <dd><ToConfirm value={compliance.redressScheme} what="redress scheme" />{compliance.redressScheme && <>, membership number <ToConfirm value={compliance.redressMembershipNo} what="membership number" /></>}</dd>
     </div>
     <div>
       <dt>Client money protection</dt>
-      <dd><ToConfirm value={compliance.cmpScheme} what="client money protection scheme" />{compliance.cmpMembershipNo && <>, membership number {compliance.cmpMembershipNo}</>}</dd>
+      <dd><ToConfirm value={compliance.cmpScheme} what="client money protection scheme" />{compliance.cmpScheme && <>, membership number <ToConfirm value={compliance.cmpMembershipNo} what="membership number" /></>}</dd>
     </div>
   </dl>
   <p>If something isn’t right, please read our <a href="/complaints-procedure/">complaints procedure</a>. If you have any questions about these payments, <a href={contactHref}>get in touch</a> or call us on <a href={site.phoneHref}>{site.phone}</a>.</p>

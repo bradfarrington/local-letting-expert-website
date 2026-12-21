@@ -17,8 +17,14 @@ export const site = {
     lat: 52.644686,
     lng: -1.717074,
   },
-  // TODO (Laura): link to the tenant maintenance portal (Fixflo or similar)
-  maintenancePortal: '',
+  /** Alto's PropertyFile: tenants report repairs and landlords follow them (confirmed by Laura, 21 Dec 2026) */
+  maintenancePortal: 'https://completed.propertyfile.co.uk/',
+  /** from her Google Business Profile */
+  hours: [
+    { days: 'Monday to Friday', time: '9am to 5:30pm' },
+    { days: 'Saturday', time: '9am to 1pm' },
+    { days: 'Sunday', time: 'Closed' },
+  ],
 };
 
 export const osmEmbed = (lat: number, lng: number, dLng = 0.012, dLat = 0.006) => ({
@@ -46,9 +52,9 @@ export const companyLinks = [
 // TODO (Laura): fill these in. Pages show a visible "to confirm" marker until they are set.
 export const compliance = {
   /** e.g. 'The Property Ombudsman' or 'Property Redress Scheme' */
-  redressScheme: '',
+  redressScheme: 'The Property Ombudsman',
   redressMembershipNo: '',
-  redressUrl: '',
+  redressUrl: 'https://www.tpos.co.uk/',
   /** e.g. 'Propertymark Client Money Protection', 'Safeagent', 'ARLA' */
   cmpScheme: '',
   cmpMembershipNo: '',

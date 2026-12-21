@@ -36,7 +36,7 @@ const listings = await getLatestListings(6);
              alt="Brass house keys on a navy keyring beside a signed tenancy agreement">
       </div>
 
-      <div class="proof">
+      <div class="proof" data-google-reviews="proof">
         <figure class="proof__quote">
           <span class="proof__avatar" aria-hidden="true">MH</span>
           <div>
@@ -47,8 +47,13 @@ const listings = await getLatestListings(6);
         <dl class="proof__stats">
           <div><dt>Years in estate agency</dt><dd>15+</dd></div>
           <div><dt>Years dedicated to lettings</dt><dd>6</dd></div>
+          <div data-google-rating hidden><dt>Google rating</dt><dd></dd></div>
         </dl>
       </div>
+      <script>
+        import { initGoogleReviews } from '../scripts/google-reviews';
+        initGoogleReviews();
+      </script>
     </div>
   </section>
 

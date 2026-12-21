@@ -1,6 +1,6 @@
 # Where we're up to: pick back up here
 
-_Last updated 20 December 2026._
+_Last updated 21 December 2026._
 
 > **Homepage-only mode is ON** (since 18 Dec 2026, so Laura can review the homepage on its own domain). Every page except the homepage, the properties list and property pages (added 19 Dec 2026, to review the Alto listings), 404 and the form thank-you page is left out of the build, so it 404s online. The dev server still shows all of them. To publish everything, set `HOMEPAGE_ONLY = false` in `astro.config.mjs` and push.
 
@@ -18,6 +18,7 @@ _Last updated 20 December 2026._
    - Fallback: Resend (`RESEND_API_KEY` + `ENQUIRY_FROM`, plus its DNS records at GoDaddy). No code change.
    - Microsoft is retiring password-based SMTP (final date to be announced in the second half of 2027), so plan to move to Resend before then.
 3. **Launch extras: done 20 Dec 2026.** `sitemap.xml` is written from the pages actually built (homepage-only mode respected, noindex pages left out; an inline integration in `astro.config.mjs`). `public/robots.txt` points to it. `laura.thedigicraft.co.uk` sends `X-Robots-Tag: noindex` (in `vercel.json`) so the review domain stays out of Google. Default share image: `public/assets/img/share-1200x630.jpg` (hero photo + logo). Lighthouse (mobile) on home, properties and a property page: Performance 98–99, Accessibility 100, Best practices 100, SEO 100.
+3b. **Live Google reviews** (built 21 Dec 2026; her profile: 5.0 from 50 reviews, Knowledge Graph id `/g/11mf07pbwf`). `api/reviews.ts` fetches her rating, review count and up to 5 reviews (Google picks them) from the Places API (New); `src/scripts/google-reviews.ts` shows them once the section is near the screen: the homepage strip (a short review plus a "Google rating" stat) and the big quote on Landlords (cycles through them). Michael H.'s quote shows until then, or if Google fails. Google's terms don't allow storing reviews, so they're fetched live, never cached or built into pages, and credited to Google Maps. **Needs `GOOGLE_PLACES_API_KEY` in Vercel** (Google Cloud project with billing on, Places API (New) enabled, key restricted to that API; cap Place Details requests per day under Quotas so it can't run up a bill). `GOOGLE_PLACE_ID` is optional: without it the function looks the place up by name and logs the ID.
 4. **Landlord fees page** (`/landlord-fees/`): waiting on Laura's fees. The footer already links to it, and it 404s until then.
 5. **Alto listings feed:** live since 19 Dec 2026 (Alto details set in Vercel, Production only; tick Preview too if preview deploys should show real listings).
    - `src/lib/alto.ts` reads the Alto Client Feed Export API (v13, XML). `getListings()` uses it when `ALTO_DATAFEED_ID`, `ALTO_USERNAME` and `ALTO_PASSWORD` are set. It downloads and resizes photos at build time, and shows rooms, floorplans, documents and the fees note on property pages. Statuses: To let shows; Under offer, Reserved and Let agreed get a badge; Let and Not marketed are hidden.
@@ -34,11 +35,14 @@ _Last updated 20 December 2026._
 ## Waiting on Laura
 - [ ] Landlord fees, including VAT
 - [ ] Redress scheme name and membership number, client money protection scheme, and deposit protection scheme. These go in `compliance` in `src/data/site.ts`; pages show gold "To confirm" markers until then.
-- [ ] Tenant maintenance portal link (`maintenancePortal` in `src/data/site.ts`). "Report a repair" goes to the contact form until then.
-- [ ] Confirm the office address: **19 Kepler** (what she told Brad; now on the site) or 47 Kepler (her current site).
+- [x] Tenant maintenance portal: Alto's PropertyFile, https://completed.propertyfile.co.uk/ (21 Dec 2026). "Report a repair" links there.
+- [ ] The Property Ombudsman membership number (scheme set 21 Dec 2026; the number shows a "To confirm" marker).
+- [ ] Confirm the office address: **19 Kepler** (what she told Brad; now on the site) or **47 Kepler** (her Google profile, Zoopla, The Property Ombudsman and her current site all say 47).
+- [ ] Phone numbers: the site uses 07383 867588 (as her Google profile). Zoopla shows 01827 796407 and The Property Ombudsman 07900 981661. Check which she wants listed.
 - [ ] Confirm the email address: `.com` is used everywhere. Her `.co.uk` domain has no email at all.
 - [ ] Whether her current WordPress form emails her or only saves to WordPress (Avada → Forms), so nothing gets missed at switchover.
-- [ ] A portrait for the About page, and more reviews (Google).
+- [ ] A portrait for the About page. (Reviews now come live from Google.)
+- Opening hours on the Contact page come from her Google profile: Mon–Fri 9am–5:30pm, Sat 9am–1pm.
 - [x] Ask Alto for website feed access: requested 18 Dec 2026 through the Alto support chatbot (API XML feed, details to Brad as website provider). Details arrived 19 Dec 2026. Another route is the "API Agreement" set-up form in Laura's Alto hub (link in her onboarding email, or ask projects@altosoftware.co.uk).
 - [ ] Ask Alto whether the feed costs anything.
 - [ ] Tidy her listings in Alto (the site reads everything from there, and so do Rightmove and Zoopla):

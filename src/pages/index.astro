@@ -40,16 +40,16 @@ const listings = await getLatestListings(6);
 
       <div class="proof">
         <figure class="proof__quote">
-          <span class="proof__avatar" aria-hidden="true">MH</span>
+          <span class="proof__avatar" aria-hidden="true">ED</span>
           <div>
-            <blockquote><p>“Couldn’t ask for better support!”</p></blockquote>
-            <figcaption>Michael H., first-time landlord, Tamworth</figcaption>
+            <blockquote><p>“I honestly can’t recommend her enough”</p></blockquote>
+            <figcaption>Emma D., landlord, Google review</figcaption>
           </div>
         </figure>
         <dl class="proof__stats">
-          <div><dt>Years in estate agency</dt><dd>15+</dd></div>
-          <div><dt>Years dedicated to lettings</dt><dd>6</dd></div>
-          <div><dt>Google rating, {googleRating.count} reviews</dt><dd>{googleRating.rating.toFixed(1)}</dd></div>
+          <div><dt>Years in estate agency</dt><dd data-counter>15+</dd></div>
+          <div><dt>Years dedicated to lettings</dt><dd data-counter>6</dd></div>
+          <div><dt>Google rating</dt><dd>{googleRating.rating.toFixed(1)}</dd></div>
         </dl>
       </div>
     </div>

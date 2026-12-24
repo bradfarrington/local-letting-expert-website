@@ -699,7 +699,8 @@ button { font: inherit; }
 .reviews { padding-top: clamp(96px, 11vw, 150px); }
 .reviews__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px; }
 .reviews__head h2 { color: var(--navy); font-weight: 400; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.15; }
-.reviews__summary { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-size: 15px; }
+.reviews__summary { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; font-size: 15px; }
+.reviews__rating { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .reviews__score { color: var(--navy); font-size: 32px; font-weight: 300; line-height: 1; }
 .reviews__stars, .review__stars { color: var(--gold); letter-spacing: 2px; }
 .reviews__viewport { margin-top: 40px; }
@@ -716,7 +717,7 @@ button { font: inherit; }
 .review figure { margin: 0; height: 100%; display: flex; flex-direction: column; padding: 28px; background: var(--ivory); }
 .review__stars { margin: 0; font-size: 15px; }
 .review blockquote { margin: 16px 0 0; }
-.review__text { margin: 0; color: var(--navy); font-size: 17px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+.review__text { margin: 0; color: var(--navy); font-size: 17px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
 .review.is-open .review__text { -webkit-line-clamp: unset; display: block; }
 .review__more { align-self: flex-start; margin-top: 10px; padding: 0; border: 0; background: none; color: var(--navy); font: inherit; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--gold); cursor: pointer; }
 .review__more[hidden] { display: none; }
@@ -935,3 +936,107 @@ button { font: inherit; }
 .site-footer .form-done { padding: 18px 20px; background: rgba(255, 255, 255, .04); border-left: 3px solid var(--gold); }
 .site-footer .form-done__title { color: var(--white); font-size: 17px; }
 .site-footer .form-done__text { color: var(--on-navy-soft); font-size: 14px; }
+
+/* =========================================================
+   MOTION
+   Everything here is decoration on top of a page that is complete
+   without it: content is never hidden in the HTML, and counters never
+   change the real text (see src/scripts/motion.ts). Reduced-motion
+   users get none of it (the global rule above, and the script skips).
+   ========================================================= */
+:root { --ease-out: cubic-bezier(.2, .65, .25, 1); }
+
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 22px, 0); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes drop { from { transform: translate3d(0, -100%, 0); } }
+@keyframes lift-off { from { opacity: 1; } to { opacity: 0; } }
+@keyframes slide-in { from { opacity: 0; transform: translate3d(-18px, 0, 0); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Page load: split hero ---------- */
+  /* a navy veil over the photo lifts (the photo itself stays fully
+     painted, so it still counts as the page's main image straight away) */
+  .hero__media::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: var(--navy); opacity: 0;
+    animation: lift-off 1.1s var(--ease-out) both;
+  }
+  .logo-tab { animation: drop .8s var(--ease-out) .15s both; }
+  .hero__door { animation: rise 1s var(--ease-out) .55s both; }
+  .hero__copy > * { animation: rise .9s var(--ease-out) both; }
+  .hero__copy > :nth-child(1) { animation-delay: .1s; }
+  .hero__copy > :nth-child(2) { animation-delay: .2s; }
+  .hero__copy > :nth-child(3) { animation-delay: .3s; }
+  .hero__copy > :nth-child(4) { animation-delay: .4s; }
+  .hero__copy > :nth-child(n+5) { animation-delay: .5s; }
+  .hero__aside { animation: fade 1s ease .65s both; }
+
+  /* ---------- Page load: inner page header ---------- */
+  .page-header__body > * { animation: rise .9s var(--ease-out) both; }
+  .page-header__body > :nth-child(1) { animation-delay: .05s; }
+  .page-header__body > :nth-child(2) { animation-delay: .15s; }
+  .page-header__body > :nth-child(n+3) { animation-delay: .25s; }
+
+  /* ---------- Phone menu: links slide in as it opens ---------- */
+  @media (max-width: 1023px) {
+    .js.menu-open .site-nav__list li { animation: slide-in .5s var(--ease-out) both; }
+    .js.menu-open .site-nav__list li:nth-child(2) { animation-delay: .05s; }
+    .js.menu-open .site-nav__list li:nth-child(3) { animation-delay: .1s; }
+    .js.menu-open .site-nav__list li:nth-child(4) { animation-delay: .15s; }
+    .js.menu-open .site-nav__list li:nth-child(5) { animation-delay: .2s; }
+    .js.menu-open .site-nav__list li:nth-child(n+6) { animation-delay: .25s; }
+    .js.menu-open .site-nav__contact { animation: fade .6s ease .3s both; }
+  }
+  @media (min-width: 1024px) {
+    .hero__panel .site-nav { animation: fade .8s ease .35s both; }
+  }
+
+  /* ---------- Page-to-page cross-fade (browsers that support it) ---------- */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: .2s ease both lift-off; }
+  ::view-transition-new(root) { animation: .3s ease both fade; }
+}
+
+/* ---------- Scroll reveals (the script adds .reveal only to
+   elements that start below the screen) ---------- */
+.motion .reveal {
+  opacity: 0; transform: translate3d(0, 28px, 0);
+  transition: opacity .8s var(--ease-out) var(--reveal-delay, 0ms), transform .9s var(--ease-out) var(--reveal-delay, 0ms);
+}
+.motion .reveal.is-in { opacity: 1; transform: none; }
+
+/* panel photos wipe up into view (the clip is on the photos, not on the
+   watched panel, which would otherwise never count as "in view") */
+.motion .panel.reveal .panel__images img,
+.motion .panel.reveal .panel__single { clip-path: inset(100% 0 0 0); transition: clip-path 1.1s var(--ease-out) .2s; }
+.motion .panel.reveal .panel__images img + img { transition-delay: .32s; }
+.motion .panel.reveal.is-in .panel__images img,
+.motion .panel.reveal.is-in .panel__single { clip-path: inset(0); }
+
+/* ---------- Counters: the real figure stays in the page (invisible
+   for a moment); the counting figure is drawn over it ---------- */
+.motion [data-counter].is-counting { position: relative; color: transparent; }
+.motion [data-counter].is-counting::after {
+  content: attr(data-counter-now);
+  content: attr(data-counter-now) / "";
+  position: absolute; left: 0; top: 0;
+  color: var(--navy); font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Hover ---------- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn { transition: background-color .2s ease, color .2s ease, transform .25s var(--ease-out), box-shadow .25s ease; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn--gold:hover { box-shadow: 0 10px 24px rgba(212, 170, 110, .32); }
+  .btn:active { transform: translateY(0); box-shadow: none; }
+
+  .carousel__btn, .reviews__btn, .viewer__btn--prev, .viewer__btn--next { transition: background-color .2s ease, opacity .2s ease, transform .25s var(--ease-out); }
+  .carousel__btn:hover, .reviews__btn:not(:disabled):hover { transform: scale(1.07); }
+}
+@media (hover: hover) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .site-nav__list a:not(.btn) {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+    padding-bottom: 3px; transition: color .2s ease, background-size .3s var(--ease-out);
+  }
+  .site-nav__list a:not(.btn):hover { background-size: 100% 1px; }
+}

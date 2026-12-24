@@ -6,8 +6,8 @@ export const site = {
   companyNo: '16263095',
   owner: 'Laura Lockington',
   url: 'https://locallettingexpert.com',
-  phone: '07383 867 588',
-  phoneHref: 'tel:+447383867588',
+  phone: '07900 981 661',
+  phoneHref: 'tel:+447900981661',
   email: 'info@locallettingexpert.com',
   area: 'Tamworth',
   strapline: 'Fully managed lettings across Tamworth and the surrounding area.',
@@ -61,8 +61,11 @@ export const compliance = {
   redressMembershipNo: '',
   redressUrl: 'https://www.tpos.co.uk/',
   /** e.g. 'Propertymark Client Money Protection', 'Safeagent', 'ARLA' */
-  cmpScheme: '',
-  cmpMembershipNo: '',
+  /** National Trading Standards property agent checker lists "CM Protect" (24 Dec 2026) */
+  cmpScheme: 'Client Money Protect',
+  /** Client Money Protect agent search (24 Dec 2026) */
+  cmpMembershipNo: 'CMP015115',
   /** e.g. 'Deposit Protection Service (DPS)', 'mydeposits', 'TDS' */
-  depositScheme: '',
+  /** from her Letting Agency Agreement v1.0 ("Deposit Protection Scheme (DPS) custodial scheme"), 24 Dec 2026 */
+  depositScheme: 'Deposit Protection Service (DPS)',
 };

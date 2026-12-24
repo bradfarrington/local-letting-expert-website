@@ -21,7 +21,7 @@ import nodemailer from 'nodemailer';
 
 const SITE = {
   name: 'Local Letting Expert',
-  phone: '07383 867 588',
+  phone: '07900 981 661',
   url: 'https://locallettingexpert.com',
 };
 

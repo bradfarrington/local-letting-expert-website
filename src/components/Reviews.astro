@@ -16,9 +16,10 @@ const id = 'reviews-title';
     <div class="reviews__head">
       <h2 id={id}>{title}</h2>
       <p class="reviews__summary">
-        <span class="reviews__score">{googleRating.rating.toFixed(1)}</span>
-        <span class="reviews__stars" aria-hidden="true">{stars(googleRating.rating)}</span>
-        <span>from {googleRating.count} Google reviews</span>
+        <span class="reviews__rating">
+          <span class="reviews__score">{googleRating.rating.toFixed(1)}</span>
+          <span class="reviews__stars" aria-hidden="true">{stars(googleRating.rating)}</span>
+        </span>
         <a class="text-link text-link--dark" href={googleRating.url} rel="noopener">Read them on Google</a>
       </p>
     </div>

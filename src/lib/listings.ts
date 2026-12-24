@@ -102,7 +102,8 @@ async function loadListings(): Promise<Listing[]> {
   const feed = await fetchAltoListings(creds);
   const listings = await Promise.all(
     feed.map(async ({ photoFiles, floorplanFiles, altoId: _id, ...l }) => {
-      const photos = await toPhotos(photoFiles, (i) => `${l.title}, photo ${i + 1}`);
+      // no "photo N" here: the gallery and viewer already number them
+      const photos = await toPhotos(photoFiles, () => l.title);
       const floorplans = await toPhotos(floorplanFiles, (i) => `Floorplan of ${l.title}${floorplanFiles.length > 1 ? ` (${i + 1})` : ''}`);
       return { ...l, photos, floorplans: floorplans.length ? floorplans : undefined };
     }),

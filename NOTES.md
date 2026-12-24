@@ -18,7 +18,7 @@ _Last updated 21 December 2026._
    - Fallback: Resend (`RESEND_API_KEY` + `ENQUIRY_FROM`, plus its DNS records at GoDaddy). No code change.
    - Microsoft is retiring password-based SMTP (final date to be announced in the second half of 2027), so plan to move to Resend before then.
 3. **Launch extras: done 20 Dec 2026.** `sitemap.xml` is written from the pages actually built (homepage-only mode respected, noindex pages left out; an inline integration in `astro.config.mjs`). `public/robots.txt` points to it. `laura.thedigicraft.co.uk` sends `X-Robots-Tag: noindex` (in `vercel.json`) so the review domain stays out of Google. Default share image: `public/assets/img/share-1200x630.jpg` (hero photo + logo). Lighthouse (mobile) on home, properties and a property page: Performance 98–99, Accessibility 100, Best practices 100, SEO 100.
-3b. **Reviews** (21 Dec 2026): a reviews slider (`src/components/Reviews.astro`) on the homepage (below the homes) and Landlords, plus a "Google rating" stat in the homepage strip. **Updated by hand** in `src/data/reviews.ts` (her rating, count and each review, word for word, newest first). Her Google profile: 5.0 from 50 reviews, https://share.google/utEYeuIUapKuWygxE. Automatic syncing of all reviews is possible later with Google's Business Profile API (free; Laura adds Brad as a Manager, Brad applies for API access, one-off sign-in for a refresh token); a live Places API version was built and removed (it only returns 5 reviews; see git history, commit 653196d).
+3b. **Reviews** (21 Dec 2026): a reviews slider (`src/components/Reviews.astro`) on the homepage (below the homes) and Landlords, plus a "Google rating" stat in the homepage strip. **Updated by hand** in `src/data/reviews.ts` (her rating and each review, word for word, newest first; the number of reviews isn't shown anywhere, at Brad's request, 24 Dec 2026). Her Google profile: 5.0 from 50 reviews, https://share.google/utEYeuIUapKuWygxE. Automatic syncing of all reviews is possible later with Google's Business Profile API (free; Laura adds Brad as a Manager, Brad applies for API access, one-off sign-in for a refresh token); a live Places API version was built and removed (it only returns 5 reviews; see git history, commit 653196d).
 4. **Landlord fees page** (`/landlord-fees/`): waiting on Laura's fees. The footer already links to it, and it 404s until then.
 5. **Alto listings feed:** live since 19 Dec 2026 (Alto details set in Vercel, Production only; tick Preview too if preview deploys should show real listings).
    - `src/lib/alto.ts` reads the Alto Client Feed Export API (v13, XML). `getListings()` uses it when `ALTO_DATAFEED_ID`, `ALTO_USERNAME` and `ALTO_PASSWORD` are set. It downloads and resizes photos at build time, and shows rooms, floorplans, documents and the fees note on property pages. Statuses: To let shows; Under offer, Reserved and Let agreed get a badge; Let and Not marketed are hidden.
@@ -34,27 +34,28 @@ _Last updated 21 December 2026._
 
 ## Waiting on Laura
 - [ ] Landlord fees, including VAT
-- [ ] Redress scheme name and membership number, client money protection scheme, and deposit protection scheme. These go in `compliance` in `src/data/site.ts`; pages show gold "To confirm" markers until then.
+- [ ] Client money protection: the scheme is **Client Money Protect** (National Trading Standards agent checker, 24 Dec 2026). Membership number CMP015115 (its agent search, 24 Dec 2026). Still need a copy of her CMP certificate, which agents must publish on their website.
+- [x] Deposit scheme: the DPS, custodial (from her Letting Agency Agreement v1.0 on her current site, 24 Dec 2026).
 - [x] Tenant maintenance portal: Alto's PropertyFile, https://completed.propertyfile.co.uk/ (21 Dec 2026). "Report a repair" links there.
-- [ ] The Property Ombudsman membership number (scheme set 21 Dec 2026; the number shows a "To confirm" marker).
+- [ ] The Property Ombudsman membership number (scheme set 21 Dec 2026; the number shows a "To confirm" marker). TPO's register (tpos.co.uk/register-of-businesses/) blocks automated searches: look it up in a browser.
 - [ ] **New office address** (she's moving; 21 Dec 2026). The address, maps and postal details are hidden everywhere (`showAddress: false` in `src/data/site.ts`). Put the new address there and set it to `true`. Old notes: **19 Kepler** (what she told Brad; now on the site) or **47 Kepler** (her Google profile, Zoopla, The Property Ombudsman and her current site all say 47).
-- [ ] Phone numbers: the site uses 07383 867588 (as her Google profile). Zoopla shows 01827 796407 and The Property Ombudsman 07900 981661. Check which she wants listed.
-- [ ] Confirm the email address: `.com` is used everywhere. Her `.co.uk` domain has no email at all.
-- [ ] Whether her current WordPress form emails her or only saves to WordPress (Avada → Forms), so nothing gets missed at switchover.
-- [ ] A portrait for the About page.
-- [ ] Her Google reviews, copied into `src/data/reviews.ts` (Brad to paste them).
+- [x] Phone: mobile only, 07900 981661 (Brad, 24 Dec 2026). Her Google profile still shows 07383 867588.
+- [x] Email: info@locallettingexpert.com is right (Brad, 24 Dec 2026). Her current site's privacy policy says .co.uk, which has no email.
+- [x] Her current WordPress form emails her (Brad, 24 Dec 2026), so past enquiries are already in her inbox and nothing is lost at switchover.
+- [x] No portrait (Brad, 24 Dec 2026). The About page keeps the keys photo.
+- [x] Her Google reviews, copied into `src/data/reviews.ts` (24 Dec 2026): all 43 with text, word for word. The 7 star-only ones are left out. When new ones come in, add them at the top. The homepage hero quote (Emma D.) is a real one too; the old "Michael H." quote was concept copy and has gone.
 - Opening hours on the Contact page come from her Google profile: Mon–Fri 9am–5:30pm, Sat 9am–1pm.
 - [x] Ask Alto for website feed access: requested 18 Dec 2026 through the Alto support chatbot (API XML feed, details to Brad as website provider). Details arrived 19 Dec 2026. Another route is the "API Agreement" set-up form in Laura's Alto hub (link in her onboarding email, or ask projects@altosoftware.co.uk).
 - [ ] Ask Alto whether the feed costs anything.
-- [ ] Tidy her listings in Alto (the site reads everything from there, and so do Rightmove and Zoopla):
+- [ ] Laura's job, not ours (Brad, 24 Dec 2026). Tidy her listings in Alto (the site reads everything from there, and so do Rightmove and Zoopla):
   - Photo order: the first photo is the cover. Waterfront Walk opens on the bathroom in Alto (the site works around it because the files are named; Church Street and Kingsley Road photos are named image00001 etc., so the site can't).
   - Kingsley Road: the features sit in a paragraph called "Room 3" with "?" where the bullets were (the address says Room 5). Move them to Alto's bullet points.
   - Kingsley Road was available from 1 June 2026: check it's still to let.
   - Waterfront Walk's interior photos look digitally staged. If so, the listing should say so.
-- [ ] Read the privacy policy and complaints procedure before launch. They're a sensible starting point, not legal advice.
-- [ ] A vector version of the new logo (SVG/PDF) for print and signage. The one she sent is a 1254px JPG.
+- [ ] Read the privacy policy and complaints procedure before launch. The privacy policy is adapted from her current site's (updated for no analytics, Vercel hosting, OpenStreetMap). Her current site has no complaints procedure (or landlord fees page; both 404 there, checked 24 Dec 2026), so ours was written from scratch, with timescales from the usual redress-scheme codes: she should check them against TPO's.
 
 ## Good to know
+- **Animations** (24 Dec 2026): `src/scripts/motion.ts` + the MOTION section at the end of `main.css`. Hero and page headers ease in on load, sections fade up as they scroll into view, panel photos wipe up, the phone menu links slide in, pages cross-fade (Chrome/Safari), and the homepage years ("15+", "6") count up. **Search-engine safe:** the HTML is never hidden or changed: only elements that start below the screen are hidden, by the script, and counters draw the counting number over the real text with CSS (`data-counter`), so the page text always reads "15+" (the Hike2Heal problem can't happen). Bots, headless browsers, Lighthouse and reduced-motion users get no motion. To count a new figure, add `data-counter` to its element.
 - **Keep the project out of iCloud folders** (Desktop/Documents). Builds there took over 5 minutes instead of 4 seconds. It lives in `~/Downloads/local-letting-expert`.
 - The dev server (`npm run dev`, http://localhost:4321) runs in the background in Astro 7: `npx astro dev stop` stops it. The device preview is at `/dev/preview/#390x844@/properties/`.
 - Forms don't send locally, because the function only runs on Vercel.

@@ -40,12 +40,12 @@ async function submit(form: HTMLFormElement) {
 
   if (result.ok) {
     const done = document.createElement('div');
-    done.className = 'form-done';
+    done.className = 'lle-form-done';
     done.tabIndex = -1;
     done.setAttribute('role', 'status');
-    done.innerHTML = `<p class="form-done__title"></p><p class="form-done__text"></p>`;
-    done.querySelector('.form-done__title')!.textContent = form.dataset.successTitle || 'Thank you, message sent';
-    done.querySelector('.form-done__text')!.textContent =
+    done.innerHTML = `<p class="lle-form-done__title"></p><p class="lle-form-done__text"></p>`;
+    done.querySelector('.lle-form-done__title')!.textContent = form.dataset.successTitle || 'Thank you, message sent';
+    done.querySelector('.lle-form-done__text')!.textContent =
       form.dataset.successText || 'We’ve got your message and will be in touch soon, usually the same day.';
     form.replaceWith(done);
     done.focus();
@@ -57,13 +57,13 @@ async function submit(form: HTMLFormElement) {
   for (const [name, msg] of Object.entries(result.errors ?? {})) {
     const field = form.elements.namedItem(name) as HTMLElement | null;
     if (!(field instanceof HTMLElement)) continue;
-    const target = field.closest('.cselect')?.querySelector<HTMLElement>('.cselect__box') ?? field;
+    const target = field.closest('.lle-cselect')?.querySelector<HTMLElement>('.lle-cselect__box') ?? field;
     target.setAttribute('aria-invalid', 'true');
     const p = document.createElement('p');
-    p.className = 'field-error';
+    p.className = 'lle-field-error';
     p.id = `${field.id || name}-err`;
     p.textContent = msg;
-    (field.closest('.cselect') ?? field).insertAdjacentElement('afterend', p);
+    (field.closest('.lle-cselect') ?? field).insertAdjacentElement('afterend', p);
     target.setAttribute('aria-describedby', p.id);
     first ??= target;
   }
@@ -74,10 +74,10 @@ async function submit(form: HTMLFormElement) {
 }
 
 function ensureStatus(form: HTMLFormElement): HTMLElement {
-  let el = form.querySelector<HTMLElement>('.form-status');
+  let el = form.querySelector<HTMLElement>('.lle-form-status');
   if (!el) {
     el = document.createElement('p');
-    el.className = 'form-status';
+    el.className = 'lle-form-status';
     el.setAttribute('role', 'alert');
     el.tabIndex = -1;
     el.hidden = true;
@@ -87,7 +87,7 @@ function ensureStatus(form: HTMLFormElement): HTMLElement {
 }
 
 function clearErrors(form: HTMLFormElement) {
-  form.querySelectorAll('.field-error').forEach((el) => el.remove());
+  form.querySelectorAll('.lle-field-error').forEach((el) => el.remove());
   form.querySelectorAll('[aria-invalid="true"]').forEach((el) => {
     el.removeAttribute('aria-invalid');
     el.removeAttribute('aria-describedby');

@@ -15,15 +15,15 @@ const BOT = /bot|crawl|spider|slurp|lighthouse|headless|google|bing|yandex|baidu
 // Groups of elements that reveal on scroll. Items inside one group that
 // come into view together are staggered.
 const REVEAL = [
-  '.intro__text', '.intro__img', '.proof__quote', '.proof__stats > div',
-  '.panel', '.homes__intro', '.carousel',
-  '.reviews__head', '.reviews__viewport',
-  '.cta__inner',
-  '.section-title', '.pointlist__head', '.pointlist__item', '.cols3 > div',
-  '.notice', '.facts > div', '.docs', '.rooms', '.fees-note',
-  '.gallery h2', '.gallery__grid > li', '.more-homes h2', '.more-homes .results > li', '.more-homes__list > li',
-  '.contact__details', '.contact__form-wrap',
-  '.prose > *',
+  '.lle-intro__text', '.lle-intro__img', '.lle-proof__quote', '.lle-proof__stats > div',
+  '.lle-panel', '.lle-homes__intro', '.lle-carousel',
+  '.lle-reviews__head', '.lle-reviews__viewport',
+  '.lle-cta__inner',
+  '.lle-section-title', '.lle-pointlist__head', '.lle-pointlist__item', '.lle-cols3 > div',
+  '.lle-notice', '.lle-facts > div', '.lle-docs', '.lle-rooms', '.lle-fees-note',
+  '.lle-gallery h2', '.lle-gallery__grid > li', '.lle-more-homes h2', '.lle-more-homes .lle-results > li', '.lle-more-homes__list > li',
+  '.lle-contact__details', '.lle-contact__form-wrap',
+  '.lle-prose > *',
 ].join(',');
 
 export function canAnimate(): boolean {
@@ -37,7 +37,7 @@ export function canAnimate(): boolean {
 
 export function initMotion(): void {
   if (!canAnimate()) return;
-  document.documentElement.classList.add('motion');
+  document.documentElement.classList.add('has-motion');
   initReveals();
   initCounters();
 }
@@ -66,7 +66,7 @@ function initReveals(): void {
   );
 
   for (const el of els) {
-    el.classList.add('reveal');
+    el.classList.add('lle-reveal');
     io.observe(el);
   }
 }

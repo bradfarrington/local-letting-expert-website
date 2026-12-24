@@ -21,32 +21,32 @@ interface Props {
 }
 const { photo, float, align = 'right' } = Astro.props;
 ---
-<header class:list={['hero', `hero--${align}`]}>
-  <div class="hero__media">
-    <img class="hero__photo"
+<header class:list={['lle-hero', `lle-hero--${align}`]}>
+  <div class="lle-hero__media">
+    <img class="lle-hero__photo"
          src={photo.src} srcset={photo.srcset}
          sizes="(min-width: 1024px) 54vw, 100vw"
          width={photo.width} height={photo.height} fetchpriority="high"
          alt={photo.alt}>
 
-    <a class="logo-tab" href="/" aria-label="Local Letting Expert, Laura Lockington, home">
+    <a class="lle-logo-tab" href="/" aria-label="Local Letting Expert, Laura Lockington, home">
       <img src="/assets/img/logo-ll-480.webp" width="480" height="408" alt="">
     </a>
 
     <MenuButton />
 
     {float && (
-      <figure class="hero__door" aria-hidden="true">
+      <figure class="lle-hero__door" aria-hidden="true">
         <img src={float.src} srcset={float.srcset} sizes="300px" width={float.width} height={float.height} alt="" loading="lazy">
       </figure>
     )}
   </div>
 
-  <div class="hero__panel">
+  <div class="lle-hero__panel">
     <SiteNav />
-    <div class="hero__copy">
+    <div class="lle-hero__copy">
       <slot />
     </div>
-    {Astro.slots.has('aside') && <div class="hero__aside"><slot name="aside" /></div>}
+    {Astro.slots.has('aside') && <div class="lle-hero__aside"><slot name="aside" /></div>}
   </div>
 </header>

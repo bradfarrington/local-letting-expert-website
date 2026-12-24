@@ -18,6 +18,14 @@ interface Props {
 const { title, description, ogImage = '/assets/img/share-1200x630.jpg', preloadImage, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
+// Shown at the top of every page's source
+const credit = `<!--
+  Local Letting Expert · locallettingexpert.com
+  Designed and built by Digital Craft · thedigicraft.co.uk
+  Design and code © ${new Date().getFullYear()} Digital Craft. All rights reserved.
+  Please don't copy or reuse any part of this site without permission.
+-->`;
+
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'RealEstateAgent',
@@ -39,10 +47,12 @@ const schema = {
 };
 ---
 <!doctype html>
+<Fragment set:html={credit} />
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="Digital Craft">
   <title>{title}</title>
   <meta name="description" content={description}>
   <meta name="theme-color" content="#0A1322">
@@ -66,11 +76,11 @@ const schema = {
     <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes}>
   )}
 
-  <script is:inline>document.documentElement.classList.add('js')</script>
+  <script is:inline>document.documentElement.classList.add('has-js')</script>
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="lle-skip-link" href="#main">Skip to content</a>
   <slot name="header" />
   <main id="main">
     <slot />

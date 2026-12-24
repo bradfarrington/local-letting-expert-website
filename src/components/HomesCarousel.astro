@@ -11,18 +11,18 @@ interface Props {
 }
 const { listings, start = 1 } = Astro.props;
 ---
-<div class="carousel" data-carousel data-start={start}>
-  <ul class="carousel__track" role="list">
+<div class="lle-carousel" data-carousel data-start={start}>
+  <ul class="lle-carousel__track" role="list">
     {listings.map((l) => <ListingCard listing={l} />)}
   </ul>
 
-  <button class="carousel__btn carousel__btn--prev" type="button" aria-label="Previous property" hidden>
+  <button class="lle-carousel__btn lle-carousel__btn--prev" type="button" aria-label="Previous property" hidden>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
   </button>
-  <button class="carousel__btn carousel__btn--next" type="button" aria-label="Next property" hidden>
+  <button class="lle-carousel__btn lle-carousel__btn--next" type="button" aria-label="Next property" hidden>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </button>
-  <div class="carousel__dots" hidden></div>
+  <div class="lle-carousel__dots" hidden></div>
 </div>
 
 <script>

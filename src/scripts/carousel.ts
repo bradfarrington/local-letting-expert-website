@@ -4,10 +4,10 @@
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 export function initCarousel(el: HTMLElement): void {
-  const track = el.querySelector<HTMLElement>('.carousel__track');
-  const prev = el.querySelector<HTMLButtonElement>('.carousel__btn--prev');
-  const next = el.querySelector<HTMLButtonElement>('.carousel__btn--next');
-  const dotsWrap = el.querySelector<HTMLElement>('.carousel__dots');
+  const track = el.querySelector<HTMLElement>('.lle-carousel__track');
+  const prev = el.querySelector<HTMLButtonElement>('.lle-carousel__btn--prev');
+  const next = el.querySelector<HTMLButtonElement>('.lle-carousel__btn--next');
+  const dotsWrap = el.querySelector<HTMLElement>('.lle-carousel__dots');
   if (!track || !prev || !next || !dotsWrap) return;
 
   const cards = Array.from(track.children) as HTMLElement[];
@@ -19,10 +19,10 @@ export function initCarousel(el: HTMLElement): void {
   const behavior = (): ScrollBehavior => (reduceMotion.matches ? 'auto' : 'smooth');
 
   const dots = cards.map((card, i) => {
-    const street = card.querySelector('.listing__street')?.textContent ?? `property ${i + 1}`;
+    const street = card.querySelector('.lle-listing__street')?.textContent ?? `property ${i + 1}`;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'carousel__dot';
+    b.className = 'lle-carousel__dot';
     b.setAttribute('aria-label', `Show ${street}`);
     b.innerHTML = '<span></span>';
     b.addEventListener('click', () => goTo(i));
@@ -77,7 +77,7 @@ export function initCarousel(el: HTMLElement): void {
 
   // on wider screens, clicking a side card centres it instead of following the link
   track.addEventListener('click', (e) => {
-    const card = (e.target as Element).closest<HTMLElement>('.listing');
+    const card = (e.target as Element).closest<HTMLElement>('.lle-listing');
     if (!card || window.innerWidth < 768) return;
     const i = cards.indexOf(card);
     if (i !== active) { e.preventDefault(); goTo(i); }

@@ -3,17 +3,17 @@ import SpamTrap from './SpamTrap.astro';
 import { site, mainNav, companyLinks, contactHref } from '../data/site';
 const year = new Date().getFullYear();
 ---
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="site-footer__grid">
-      <div class="site-footer__brand">
+<footer class="lle-site-footer">
+  <div class="lle-wrap">
+    <div class="lle-site-footer__grid">
+      <div class="lle-site-footer__brand">
         <img src="/assets/img/logo-ll-480.webp" width="480" height="408" loading="lazy" alt="Local Letting Expert, Laura Lockington">
         <p>{site.strapline}</p>
-        {site.showAddress && <address class="site-footer__address">{site.address.lines.join(', ')}, {site.address.postcode}</address>}
+        {site.showAddress && <address class="lle-site-footer__address">{site.address.lines.join(', ')}, {site.address.postcode}</address>}
       </div>
 
       <nav aria-labelledby="f-explore">
-        <h2 class="site-footer__title" id="f-explore">Explore</h2>
+        <h2 class="lle-site-footer__title" id="f-explore">Explore</h2>
         <ul>
           <li><a href="/">Home</a></li>
           {mainNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
@@ -22,7 +22,7 @@ const year = new Date().getFullYear();
       </nav>
 
       <nav aria-labelledby="f-company">
-        <h2 class="site-footer__title" id="f-company">Company</h2>
+        <h2 class="lle-site-footer__title" id="f-company">Company</h2>
         <ul>
           {companyLinks.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
           <li><a href={site.phoneHref}>{site.phone}</a></li>
@@ -31,24 +31,34 @@ const year = new Date().getFullYear();
       </nav>
 
       <div>
-        <h2 class="site-footer__title" id="f-alerts">Property alerts</h2>
+        <h2 class="lle-site-footer__title" id="f-alerts">Property alerts</h2>
         <p>Hear about new homes to rent before they’re advertised.</p>
         <!-- Sign-ups are emailed to Laura (add to Alto as applicants for now) -->
-        <form class="alerts" action="/api/enquiry/" method="post" aria-labelledby="f-alerts" data-enquiry
+        <form class="lle-alerts" action="/api/enquiry/" method="post" aria-labelledby="f-alerts" data-enquiry
               data-success-title="You’re on the list"
               data-success-text="We’ll email you when new homes to rent come up.">
           <input type="hidden" name="enquiry" value="alerts">
           <SpamTrap />
-          <label class="sr-only" for="alerts-email">Email address</label>
+          <label class="lle-sr-only" for="alerts-email">Email address</label>
           <input id="alerts-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
-          <button class="btn btn--gold" type="submit">Subscribe</button>
+          <button class="lle-btn lle-btn--gold" type="submit">Subscribe</button>
         </form>
       </div>
     </div>
 
-    <div class="site-footer__legal">
-      <span>© {year} {site.legalName} · Company No. {site.companyNo}</span>
-      <span class="site-footer__legal-links"><a href="/privacy-policy/">Privacy policy</a></span>
+    <div class="lle-site-footer__legal">
+      <div class="lle-site-footer__legal-main">
+        <span>© {year} {site.legalName} · Company No. {site.companyNo}</span>
+        <span class="lle-site-footer__legal-links"><a href="/privacy-policy/">Privacy policy</a></span>
+      </div>
+      <a class="lle-credit" href="https://thedigicraft.co.uk" target="_blank" rel="noopener" aria-label="Website by Digital Craft (opens in a new tab)">
+        <span>Website by</span>
+        <span class="lle-credit__mark" aria-hidden="true"></span>
+        <span class="lle-credit__roll" aria-hidden="true">
+          <span class="lle-credit__word">digital craft</span>
+          <span class="lle-credit__word">digital craft</span>
+        </span>
+      </a>
     </div>
   </div>
 </footer>

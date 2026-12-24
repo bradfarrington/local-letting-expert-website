@@ -15,7 +15,7 @@ import { site, compliance, contactHref } from '../data/site';
   <p>Under the Tenant Fees Act 2019, the only payments a landlord or letting agent can take from you in connection with a tenancy are the ones listed below. We don’t charge any other fees, so there are no admin, referencing or check-out charges.</p>
 
   <h2>Before you move in</h2>
-  <table class="fee-table">
+  <table class="lle-fee-table">
     <thead>
       <tr><th scope="col">Payment</th><th scope="col">What it is and the most it can be</th></tr>
     </thead>
@@ -36,7 +36,7 @@ import { site, compliance, contactHref } from '../data/site';
   </table>
 
   <h2>During your tenancy</h2>
-  <table class="fee-table">
+  <table class="lle-fee-table">
     <thead>
       <tr><th scope="col">Payment</th><th scope="col">What it is and the most it can be</th></tr>
     </thead>
@@ -72,7 +72,7 @@ import { site, compliance, contactHref } from '../data/site';
   <p>Every home we advertise has a set rent. We won’t ask for, encourage or accept offers above the advertised rent.</p>
 
   <h2>Our memberships</h2>
-  <dl class="memberships">
+  <dl class="lle-memberships">
     <div>
       <dt>Redress scheme</dt>
       <dd><ToConfirm value={compliance.redressScheme} what="redress scheme" />{compliance.redressScheme && <>, membership number <ToConfirm value={compliance.redressMembershipNo} what="membership number" /></>}</dd>

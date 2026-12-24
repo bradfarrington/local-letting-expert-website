@@ -8,19 +8,19 @@ interface Props {
 const { listing: l } = Astro.props;
 const cover = l.photos[0];
 ---
-<li class="listing">
-  <a class="listing__link" href={`/properties/${l.slug}/`}>
-    <img class="listing__img"
+<li class="lle-listing">
+  <a class="lle-listing__link" href={`/properties/${l.slug}/`}>
+    <img class="lle-listing__img"
          src={photoSrc(cover, 640)} srcset={photoSrcset(cover)}
          sizes="(min-width: 768px) 460px, 80vw"
          width={cover.width} height={cover.height}
          loading="lazy" alt={cover.alt}>
-    <div class="listing__body">
-      <h3 class="listing__street">{l.street}</h3>
-      <p class="listing__town">{[l.town, l.postcode.split(' ')[0]].filter(Boolean).join(' ')} · {l.summary}</p>
-      <div class="listing__foot">
-        <span class="listing__price">{formatPrice(l)} <small>{l.priceQualifier}</small></span>
-        <span class="listing__spec">{specLine(l)}</span>
+    <div class="lle-listing__body">
+      <h3 class="lle-listing__street">{l.street}</h3>
+      <p class="lle-listing__town">{[l.town, l.postcode.split(' ')[0]].filter(Boolean).join(' ')} · {l.summary}</p>
+      <div class="lle-listing__foot">
+        <span class="lle-listing__price">{formatPrice(l)} <small>{l.priceQualifier}</small></span>
+        <span class="lle-listing__spec">{specLine(l)}</span>
       </div>
     </div>
   </a>

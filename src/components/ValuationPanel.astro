@@ -7,15 +7,15 @@ interface Props {
 }
 const { title = 'What could your property rent for?' } = Astro.props;
 ---
-<section class="panel-section panel-section--second" aria-labelledby="valuation-title">
-  <div class="wrap">
-    <div class="panel panel--image-right">
-      <div class="panel__text">
+<section class="lle-panel-section lle-panel-section--second" aria-labelledby="valuation-title">
+  <div class="lle-wrap">
+    <div class="lle-panel lle-panel--image-right">
+      <div class="lle-panel__text">
         <h2 id="valuation-title">{title}</h2>
         <p>Book a free, no-obligation valuation. Laura will visit, talk through what you want from letting, and give you an honest figure based on local demand.</p>
-        <a class="btn btn--gold" href={`${contactHref}?enquiry=valuation`}>Book a valuation</a>
+        <a class="lle-btn lle-btn--gold" href={`${contactHref}?enquiry=valuation`}>Book a valuation</a>
       </div>
-      <div class="panel__single">
+      <div class="lle-panel__single">
         <img src="/assets/img/autumn-street-1000.webp"
              srcset="/assets/img/autumn-street-600.webp 600w, /assets/img/autumn-street-1000.webp 1000w"
              sizes="(min-width: 1024px) 420px, 100vw"

@@ -12,17 +12,17 @@ interface Props {
 }
 const { title, lede, overlap } = Astro.props;
 ---
-<header class:list={['page-header', overlap && `page-header--${overlap}`]}>
-  <div class="wrap page-header__bar">
-    <a class="page-header__logo" href="/" aria-label="Local Letting Expert, Laura Lockington, home">
+<header class:list={['lle-page-header', overlap && `lle-page-header--${overlap}`]}>
+  <div class="lle-wrap lle-page-header__bar">
+    <a class="lle-page-header__logo" href="/" aria-label="Local Letting Expert, Laura Lockington, home">
       <img src="/assets/img/logo-ll-480.webp" width="480" height="408" alt="">
     </a>
     <SiteNav />
     <MenuButton />
   </div>
-  <div class="wrap page-header__body">
+  <div class="lle-wrap lle-page-header__body">
     <h1>{title}</h1>
-    {lede && <p class="page-header__lede">{lede}</p>}
+    {lede && <p class="lle-page-header__lede">{lede}</p>}
     <slot />
   </div>
 </header>

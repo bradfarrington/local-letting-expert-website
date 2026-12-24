@@ -23,14 +23,14 @@ const listings = await getLatestListings(6);
   <HomeHero slot="header" />
 
   <!-- INTRO -->
-  <section class="intro" aria-labelledby="intro-title">
-    <div class="wrap">
-      <div class="intro__row">
-        <div class="intro__text">
+  <section class="lle-intro" aria-labelledby="intro-title">
+    <div class="lle-wrap">
+      <div class="lle-intro__row">
+        <div class="lle-intro__text">
           <h2 id="intro-title">We let and manage homes across Tamworth with the care we’d give our own.</h2>
           <p>Over 15 years in estate agency, 6 of them dedicated to lettings. We’re landlords ourselves, so we know exactly what you’re trusting us with.</p>
         </div>
-        <img class="intro__img"
+        <img class="lle-intro__img"
              src="/assets/img/keys-agreement-1000.webp"
              srcset="/assets/img/keys-agreement-600.webp 600w, /assets/img/keys-agreement-1000.webp 1000w"
              sizes="(min-width: 1024px) 420px, 100vw"
@@ -38,15 +38,15 @@ const listings = await getLatestListings(6);
              alt="Brass house keys on a navy keyring beside a signed tenancy agreement">
       </div>
 
-      <div class="proof">
-        <figure class="proof__quote">
-          <span class="proof__avatar" aria-hidden="true">ED</span>
+      <div class="lle-proof">
+        <figure class="lle-proof__quote">
+          <span class="lle-proof__avatar" aria-hidden="true">ED</span>
           <div>
             <blockquote><p>“I honestly can’t recommend her enough”</p></blockquote>
             <figcaption>Emma D., landlord, Google review</figcaption>
           </div>
         </figure>
-        <dl class="proof__stats">
+        <dl class="lle-proof__stats">
           <div><dt>Years in estate agency</dt><dd data-counter>15+</dd></div>
           <div><dt>Years dedicated to lettings</dt><dd data-counter>6</dd></div>
           <div><dt>Google rating</dt><dd>{googleRating.rating.toFixed(1)}</dd></div>
@@ -56,10 +56,10 @@ const listings = await getLatestListings(6);
   </section>
 
   <!-- PANEL: LANDLORDS -->
-  <section class="panel-section panel-section--first" aria-labelledby="managed-title">
-    <div class="wrap">
-      <div class="panel panel--images-left">
-        <div class="panel__images">
+  <section class="lle-panel-section lle-panel-section--first" aria-labelledby="managed-title">
+    <div class="lle-wrap">
+      <div class="lle-panel lle-panel--images-left">
+        <div class="lle-panel__images">
           <img src="/assets/img/townhouse-dusk-900.webp"
                srcset="/assets/img/townhouse-dusk-500.webp 500w, /assets/img/townhouse-dusk-900.webp 900w"
                sizes="(min-width: 1024px) 300px, 50vw"
@@ -71,23 +71,23 @@ const listings = await getLatestListings(6);
                width="900" height="678" loading="lazy"
                alt="Couple carrying a box into their new rented home">
         </div>
-        <div class="panel__text">
+        <div class="lle-panel__text">
           <h2 id="managed-title">Fully managed, start to finish</h2>
           <p>Tenant matching, tenancy agreements, rent collection and repairs. Quarterly inspections, monthly statements, and a portal where tenants can report problems day or night.</p>
-          <a class="text-link" href="/landlords/">How our service works</a>
+          <a class="lle-text-link" href="/landlords/">How our service works</a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- HOMES TO RENT -->
-  <section class="homes" id="homes" aria-labelledby="homes-title">
-    <div class="homes__intro">
+  <section class="lle-homes" id="homes" aria-labelledby="homes-title">
+    <div class="lle-homes__intro">
       <h2 id="homes-title">Homes to rent right now, across Tamworth and the Midlands</h2>
       <p>Every one managed by us, from the first viewing to the day you move out.</p>
     </div>
     <HomesCarousel listings={listings} start={1} />
-    <p class="homes__all"><a class="text-link text-link--dark" href="/properties/">See all properties</a></p>
+    <p class="lle-homes__all"><a class="lle-text-link lle-text-link--dark" href="/properties/">See all properties</a></p>
   </section>
 
   <!-- REVIEWS -->
@@ -99,6 +99,6 @@ const listings = await getLatestListings(6);
   <!-- CTA BAND -->
   <CtaBand title="Let’s talk about your property">
     <p>Call Laura on <a href={site.phoneHref}>{site.phone}</a> or send us a message. We usually reply the same day.</p>
-    <a class="btn btn--gold" href={contactHref}>Get in touch</a>
+    <a class="lle-btn lle-btn--gold" href={contactHref}>Get in touch</a>
   </CtaBand>
 </Base>

@@ -42,7 +42,7 @@ export function initLocationSearch(onCommit: () => void): void {
     shown.forEach((s, i) => {
       const li = document.createElement('li');
       li.id = `loc-opt-${i}`;
-      li.className = 'cselect__option loc__option';
+      li.className = 'lle-cselect__option lle-loc__option';
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', 'false');
       li.innerHTML = '<span></span><small></small>';

@@ -14,10 +14,10 @@ const hasLead = leadIsLandscape && photos.length > 2;
 const rest = hasLead ? photos.length - 1 : photos.length;
 const cols = rest % 3 === 0 ? 3 : rest % 2 === 0 ? 2 : 3;
 ---
-<section class="gallery" aria-labelledby="gallery-title">
-  <div class="wrap">
+<section class="lle-gallery" aria-labelledby="gallery-title">
+  <div class="lle-wrap">
     <h2 id="gallery-title">{title}</h2>
-    <ul class:list={['gallery__grid', { 'gallery__grid--lead': hasLead }]} style={`--cols: ${cols}`} role="list" data-gallery>
+    <ul class:list={['lle-gallery__grid', { 'lle-gallery__grid--lead': hasLead }]} style={`--cols: ${cols}`} role="list" data-gallery>
       {photos.map((p, i) => (
         <li>
           <a href={photoSrc(p)} data-index={i} aria-label={`View photo ${i + 1} of ${photos.length}: ${p.alt}`}>
@@ -30,21 +30,21 @@ const cols = rest % 3 === 0 ? 3 : rest % 2 === 0 ? 2 : 3;
     </ul>
   </div>
 
-  <dialog class="viewer" aria-label="Photo viewer" data-viewer>
-    <figure class="viewer__figure">
-      <img class="viewer__img" alt="" data-viewer-img>
-      <figcaption class="viewer__caption" data-viewer-caption></figcaption>
+  <dialog class="lle-viewer" aria-label="Photo viewer" data-viewer>
+    <figure class="lle-viewer__figure">
+      <img class="lle-viewer__img" alt="" data-viewer-img>
+      <figcaption class="lle-viewer__caption" data-viewer-caption></figcaption>
     </figure>
-    <button class="viewer__btn viewer__btn--close" type="button" data-viewer-close>
-      <span class="sr-only">Close</span>
+    <button class="lle-viewer__btn lle-viewer__btn--close" type="button" data-viewer-close>
+      <span class="lle-sr-only">Close</span>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
     {photos.length > 1 && (
       <>
-        <button class="viewer__btn viewer__btn--prev" type="button" aria-label="Previous photo" data-viewer-prev>
+        <button class="lle-viewer__btn lle-viewer__btn--prev" type="button" aria-label="Previous photo" data-viewer-prev>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
         </button>
-        <button class="viewer__btn viewer__btn--next" type="button" aria-label="Next photo" data-viewer-next>
+        <button class="lle-viewer__btn lle-viewer__btn--next" type="button" aria-label="Next photo" data-viewer-next>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </>

@@ -1,4 +1,5 @@
-// GET /api/refresh-listings/ (trailing slash: the site redirects without it): rebuilds the site when Laura's Alto listings change.
+// GET /api/refresh-listings/ (trailing slash: the site redirects without it): rebuilds the site when Laura's Alto listings change,
+// and once at the start of each year so the copyright year moves on.
 //
 // The site is static, so listings only update when it's rebuilt. Each
 // production build saves a fingerprint of the listings it used (each
@@ -121,12 +122,16 @@ export async function GET(request: Request): Promise<Response> {
     const altoGet = altoClient(feed, env('ALTO_USERNAME'), process.env.ALTO_PASSWORD!, blobToken);
     const now = await currentFingerprint(altoGet, feed);
     const built = await readBlob<{ fingerprint: string; at: number }>(FINGERPRINT_BLOB, blobToken);
-    if (built?.fingerprint === now.fingerprint) return json({ changed: false, listings: now.count });
+    // The copyright year (footer and page source) is set at build time, so
+    // the first check of a new year rebuilds even if no listing changed.
+    const newYear = !!built && new Date(built.at).getUTCFullYear() !== new Date().getUTCFullYear();
+    if (built?.fingerprint === now.fingerprint && !newYear) return json({ changed: false, listings: now.count });
 
     const hook = await fetch(env('DEPLOY_HOOK_URL'), { method: 'POST' });
     if (!hook.ok) return json({ error: `Deploy hook: ${hook.status} ${hook.statusText}` }, 502);
-    console.log(`[refresh-listings] Alto listings changed (${now.count} in the feed): rebuild started.`);
-    return json({ changed: true, listings: now.count, rebuilding: true });
+    const reason = built?.fingerprint === now.fingerprint ? 'new year (copyright date)' : `Alto listings changed (${now.count} in the feed)`;
+    console.log(`[refresh-listings] ${reason}: rebuild started.`);
+    return json({ changed: true, newYear, listings: now.count, rebuilding: true });
   } catch (err) {
     console.error('[refresh-listings]', err);
     return json({ error: (err as Error).message }, 502);

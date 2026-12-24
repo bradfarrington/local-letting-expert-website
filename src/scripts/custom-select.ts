@@ -9,7 +9,7 @@
 let uid = 0;
 
 const CHEVRON =
-  '<svg class="cselect__chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  '<svg class="lle-cselect__chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 
 export function enhanceSelects(root: ParentNode = document): void {
   root.querySelectorAll<HTMLSelectElement>('select[data-custom-select]').forEach(enhance);
@@ -25,16 +25,16 @@ function enhance(select: HTMLSelectElement): void {
   if (label && !label.id) label.id = `${id}-label`;
 
   const wrap = document.createElement('div');
-  wrap.className = 'cselect';
-  if (select.dataset.customSelect === 'compact') wrap.classList.add('cselect--compact');
+  wrap.className = 'lle-cselect';
+  if (select.dataset.customSelect === 'compact') wrap.classList.add('lle-cselect--compact');
   select.parentNode!.insertBefore(wrap, select);
   wrap.appendChild(select);
-  select.classList.add('cselect__native');
+  select.classList.add('lle-cselect__native');
   select.tabIndex = -1;
   select.setAttribute('aria-hidden', 'true');
 
   const box = document.createElement('div');
-  box.className = 'cselect__box';
+  box.className = 'lle-cselect__box';
   box.id = `${id}-box`;
   box.tabIndex = 0;
   box.setAttribute('role', 'combobox');
@@ -43,11 +43,11 @@ function enhance(select: HTMLSelectElement): void {
   box.setAttribute('aria-controls', `${id}-list`);
   if (label) box.setAttribute('aria-labelledby', label.id);
   if (select.required) box.setAttribute('aria-required', 'true');
-  box.innerHTML = `<span class="cselect__value"></span>${CHEVRON}`;
-  const valueEl = box.querySelector<HTMLElement>('.cselect__value')!;
+  box.innerHTML = `<span class="lle-cselect__value"></span>${CHEVRON}`;
+  const valueEl = box.querySelector<HTMLElement>('.lle-cselect__value')!;
 
   const list = document.createElement('ul');
-  list.className = 'cselect__list';
+  list.className = 'lle-cselect__list';
   list.id = `${id}-list`;
   list.setAttribute('role', 'listbox');
   if (label) list.setAttribute('aria-labelledby', label.id);
@@ -61,7 +61,7 @@ function enhance(select: HTMLSelectElement): void {
   const items = opts.map(({ o }, k) => {
     const li = document.createElement('li');
     li.id = `${id}-opt-${k}`;
-    li.className = 'cselect__option';
+    li.className = 'lle-cselect__option';
     li.setAttribute('role', 'option');
     li.dataset.value = o.value;
     li.textContent = o.textContent;
@@ -99,13 +99,13 @@ function enhance(select: HTMLSelectElement): void {
   function open() {
     if (isOpen()) return;
     // close any other open dropdown
-    document.querySelectorAll<HTMLElement>('.cselect.is-open .cselect__box').forEach((b) => b !== box && b.blur());
+    document.querySelectorAll<HTMLElement>('.lle-cselect.is-open .lle-cselect__box').forEach((b) => b !== box && b.blur());
     list.hidden = false;
     wrap.classList.add('is-open');
     box.setAttribute('aria-expanded', 'true');
     // open upwards if there isn't room below
     const r = box.getBoundingClientRect();
-    wrap.classList.toggle('opens-up', window.innerHeight - r.bottom < Math.min(list.scrollHeight, 300) + 16 && r.top > window.innerHeight - r.bottom);
+    wrap.classList.toggle('is-opening-up', window.innerHeight - r.bottom < Math.min(list.scrollHeight, 300) + 16 && r.top > window.innerHeight - r.bottom);
     setActive(Math.max(0, selectedIndex()));
   }
 
@@ -170,7 +170,7 @@ function enhance(select: HTMLSelectElement): void {
   // required + empty: replace the browser bubble (it would point at the
   // hidden native select) with our own message, and focus the box
   const error = document.createElement('p');
-  error.className = 'cselect__error';
+  error.className = 'lle-cselect__error';
   error.id = `${id}-error`;
   error.textContent = 'Please choose an option.';
   error.hidden = true;

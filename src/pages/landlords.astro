@@ -49,15 +49,15 @@ const extras = [
   />
 
   <!-- INTRO -->
-  <section class="intro intro--overlap" aria-labelledby="ll-intro">
-    <div class="wrap">
-      <div class="intro__row">
-        <div class="intro__text">
+  <section class="lle-intro lle-intro--overlap" aria-labelledby="ll-intro">
+    <div class="lle-wrap">
+      <div class="lle-intro__row">
+        <div class="lle-intro__text">
           <h2 id="ll-intro">Every landlord is different, so we don’t do one-size-fits-all.</h2>
           <p>From finding the right tenants to compliance, inspections and day-to-day management, we’ll support you at every step. We’re local, and we’re landlords ourselves, so we know exactly what matters.</p>
-          <a class="btn btn--gold" href={`${contactHref}?enquiry=valuation`}>Book a free valuation</a>
+          <a class="lle-btn lle-btn--gold" href={`${contactHref}?enquiry=valuation`}>Book a free valuation</a>
         </div>
-        <img class="intro__img intro__img--tall"
+        <img class="lle-intro__img lle-intro__img--tall"
              src="/assets/img/signing-tenancy-1000.webp"
              srcset="/assets/img/signing-tenancy-600.webp 600w, /assets/img/signing-tenancy-1000.webp 1000w"
              sizes="(min-width: 1024px) 420px, 100vw"
@@ -68,15 +68,15 @@ const extras = [
   </section>
 
   <!-- APPROACH -->
-  <section class="pointlist" aria-labelledby="ll-approach">
-    <div class="wrap pointlist__inner">
-      <div class="pointlist__head">
+  <section class="lle-pointlist" aria-labelledby="ll-approach">
+    <div class="lle-wrap lle-pointlist__inner">
+      <div class="lle-pointlist__head">
         <h2 id="ll-approach">Straightforward, reliable and built around you</h2>
         <p>How we look after your property and your tenants, from the first viewing onwards.</p>
       </div>
-      <div class="pointlist__items">
+      <div class="lle-pointlist__items">
         {approach.map((a) => (
-          <div class="pointlist__item">
+          <div class="lle-pointlist__item">
             <h3>{a.title}</h3>
             <p>{a.text}</p>
           </div>
@@ -86,10 +86,10 @@ const extras = [
   </section>
 
   <!-- EXTRAS PANEL -->
-  <section class="panel-section panel-section--first" aria-labelledby="ll-extras">
-    <div class="wrap">
-      <div class="panel panel--images-left">
-        <div class="panel__images">
+  <section class="lle-panel-section lle-panel-section--first" aria-labelledby="ll-extras">
+    <div class="lle-wrap">
+      <div class="lle-panel lle-panel--images-left">
+        <div class="lle-panel__images">
           <img src="/assets/img/keys-model-house-1000.webp"
                srcset="/assets/img/keys-model-house-600.webp 600w, /assets/img/keys-model-house-1000.webp 1000w"
                sizes="(min-width: 1024px) 300px, 50vw" width="1000" height="666" loading="lazy"
@@ -99,9 +99,9 @@ const extras = [
                sizes="(min-width: 1024px) 300px, 50vw" width="900" height="506" loading="lazy"
                alt="Victorian red-brick townhouse at dusk">
         </div>
-        <div class="panel__text">
+        <div class="lle-panel__text">
           <h2 id="ll-extras">What you need, when you need it</h2>
-          <dl class="panel-list">
+          <dl class="lle-panel-list">
             {extras.map((e) => <div><dt>{e.title}</dt><dd>{e.text}</dd></div>)}
           </dl>
         </div>
@@ -112,14 +112,14 @@ const extras = [
   <Reviews />
 
   <!-- FEES (legally required to be easy to find) -->
-  <section class="notice-band" aria-labelledby="ll-fees">
-    <div class="wrap">
-      <div class="notice">
+  <section class="lle-notice-band" aria-labelledby="ll-fees">
+    <div class="lle-wrap">
+      <div class="lle-notice">
         <div>
           <h2 id="ll-fees">Our fees, in full</h2>
           <p>We publish our landlord fees, including VAT, alongside our redress scheme and client money protection details. No surprises later on.</p>
         </div>
-        <a class="text-link text-link--dark" href="/landlord-fees/">See landlord fees</a>
+        <a class="lle-text-link lle-text-link--dark" href="/landlord-fees/">See landlord fees</a>
       </div>
     </div>
   </section>
@@ -128,6 +128,6 @@ const extras = [
 
   <CtaBand title="Let’s talk about your property">
     <p>Call Laura on <a href={site.phoneHref}>{site.phone}</a> or send us a message. We usually reply the same day.</p>
-    <a class="btn btn--gold" href={contactHref}>Get in touch</a>
+    <a class="lle-btn lle-btn--gold" href={contactHref}>Get in touch</a>
   </CtaBand>
 </Base>

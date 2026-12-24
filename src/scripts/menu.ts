@@ -2,24 +2,24 @@
 
 export function initMenu(): void {
   const root = document.documentElement;
-  const openBtn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const openBtn = document.querySelector<HTMLButtonElement>('.lle-menu-btn');
   const nav = document.getElementById('site-menu');
   if (!openBtn || !nav) return;
-  const closeBtn = nav.querySelector<HTMLButtonElement>('.site-nav__close');
+  const closeBtn = nav.querySelector<HTMLButtonElement>('.lle-site-nav__close');
 
-  const isOpen = () => root.classList.contains('menu-open');
+  const isOpen = () => root.classList.contains('is-menu-open');
 
   function open() {
-    root.classList.add('menu-open');
+    root.classList.add('is-menu-open');
     openBtn!.setAttribute('aria-expanded', 'true');
     nav!.setAttribute('role', 'dialog');
     nav!.setAttribute('aria-modal', 'true');
-    (nav!.querySelector<HTMLElement>('.site-nav__list a') ?? closeBtn)?.focus();
+    (nav!.querySelector<HTMLElement>('.lle-site-nav__list a') ?? closeBtn)?.focus();
   }
 
   function close(returnFocus: boolean) {
     if (!isOpen()) return;
-    root.classList.remove('menu-open');
+    root.classList.remove('is-menu-open');
     openBtn!.setAttribute('aria-expanded', 'false');
     nav!.removeAttribute('role');
     nav!.removeAttribute('aria-modal');

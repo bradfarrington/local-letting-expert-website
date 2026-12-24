@@ -25,18 +25,18 @@ const enquiryTypes = [
     lede="Call, email or send us a message. We usually reply the same day."
   />
 
-  <section class="contact" aria-label="Contact details and form">
-    <div class="wrap contact__inner">
-      <div class="contact__details">
-        <h2 class="sr-only">Contact details</h2>
+  <section class="lle-contact" aria-label="Contact details and form">
+    <div class="lle-wrap lle-contact__inner">
+      <div class="lle-contact__details">
+        <h2 class="lle-sr-only">Contact details</h2>
         <dl>
           <div>
             <dt>Phone</dt>
-            <dd><a class="contact__big" href={site.phoneHref}>{site.phone}</a></dd>
+            <dd><a class="lle-contact__big" href={site.phoneHref}>{site.phone}</a></dd>
           </div>
           <div>
             <dt>Email</dt>
-            <dd><a class="contact__big contact__big--email" href={`mailto:${site.email}`}>{site.email}</a></dd>
+            <dd><a class="lle-contact__big lle-contact__big--email" href={`mailto:${site.email}`}>{site.email}</a></dd>
           </div>
           {site.showAddress && <div>
             <dt>Office</dt>
@@ -55,48 +55,48 @@ const enquiryTypes = [
           </div>
         </dl>
         {site.showAddress && <>
-          <div class="contact__map">
+          <div class="lle-contact__map">
             <iframe src={office.src} title="Map showing the Local Letting Expert office in Tamworth" loading="lazy"></iframe>
           </div>
-          <p><a class="text-link text-link--dark" href={office.link} rel="noopener">Open in a larger map</a></p>
+          <p><a class="lle-text-link lle-text-link--dark" href={office.link} rel="noopener">Open in a larger map</a></p>
         </>}
       </div>
 
-      <div class="contact__form-wrap">
+      <div class="lle-contact__form-wrap">
         <h2>Send us a message</h2>
-        <form class="form" method="post" action="/api/enquiry/" data-enquiry-form data-enquiry
+        <form class="lle-form" method="post" action="/api/enquiry/" data-enquiry-form data-enquiry
               data-success-title="Thank you, message sent"
               data-success-text="We’ve got your message and will be in touch soon, usually the same day. We’ve also sent you a confirmation email.">
           <SpamTrap />
-          <div class="form__field form__field--full">
+          <div class="lle-form__field lle-form__field--full">
             <label for="c-type">What’s it about?</label>
             <select id="c-type" name="enquiry" required data-custom-select>
               <option value="" disabled selected>Choose one</option>
               {enquiryTypes.map((t) => <option value={t.value}>{t.label}</option>)}
             </select>
           </div>
-          <div class="form__field">
+          <div class="lle-form__field">
             <label for="c-name">Name</label>
             <input id="c-name" name="name" type="text" autocomplete="name" required>
           </div>
-          <div class="form__field">
+          <div class="lle-form__field">
             <label for="c-phone">Phone</label>
             <input id="c-phone" name="phone" type="tel" autocomplete="tel">
           </div>
-          <div class="form__field form__field--full">
+          <div class="lle-form__field lle-form__field--full">
             <label for="c-email">Email</label>
             <input id="c-email" name="email" type="email" autocomplete="email" required>
           </div>
-          <div class="form__field form__field--full" data-show-for="valuation repair">
+          <div class="lle-form__field lle-form__field--full" data-show-for="valuation repair">
             <label for="c-address">Property address <span>(for valuations and repairs)</span></label>
             <input id="c-address" name="property" type="text" autocomplete="street-address">
           </div>
-          <div class="form__field form__field--full">
+          <div class="lle-form__field lle-form__field--full">
             <label for="c-message">Message</label>
             <textarea id="c-message" name="message" rows="6" required></textarea>
           </div>
-          <p class="form__note form__field--full">We’ll only use your details to reply to your enquiry. See our <a href="/privacy-policy/">privacy policy</a>.</p>
-          <button class="btn btn--gold form__submit" type="submit">Send message</button>
+          <p class="lle-form__note lle-form__field--full">We’ll only use your details to reply to your enquiry. See our <a href="/privacy-policy/">privacy policy</a>.</p>
+          <button class="lle-btn lle-btn--gold lle-form__submit" type="submit">Send message</button>
         </form>
       </div>
     </div>

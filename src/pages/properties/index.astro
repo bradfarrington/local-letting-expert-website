@@ -47,62 +47,62 @@ const townList = towns.length > 1
     lede={`Every home here is let and managed by us. ${available} available now across ${townList}.`}
   />
 
-  <section class="search" aria-label="Search properties">
-    <div class="wrap">
+  <section class="lle-search" aria-label="Search properties">
+    <div class="lle-wrap">
       <!-- Plain GET form: without JS it reloads the page; with JS it filters in place. -->
-      <form class="filters" method="get" action="/properties/" data-filters>
-        <div class="filters__field filters__field--location">
+      <form class="lle-filters" method="get" action="/properties/" data-filters>
+        <div class="lle-filters__field lle-filters__field--location">
           <label for="f-area">Location</label>
-          <div class="loc">
+          <div class="lle-loc">
             <input id="f-area" name="area" type="text" inputmode="search" autocomplete="off"
                    placeholder="Town, street or postcode"
                    role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="f-area-list"
                    data-location-input data-suggestions={JSON.stringify(suggestions)}>
-            <button class="loc__clear" type="button" aria-label="Clear location" data-location-clear hidden>
+            <button class="lle-loc__clear" type="button" aria-label="Clear location" data-location-clear hidden>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
-            <ul class="cselect__list loc__list" id="f-area-list" role="listbox" aria-label="Location suggestions" data-location-list hidden></ul>
+            <ul class="lle-cselect__list lle-loc__list" id="f-area-list" role="listbox" aria-label="Location suggestions" data-location-list hidden></ul>
           </div>
         </div>
-        <div class="filters__field">
+        <div class="lle-filters__field">
           <label for="f-min">Min rent <span>(pcm)</span></label>
           <select data-custom-select id="f-min" name="min_price">
             <option value="">No min</option>
             {rentSteps.map((n) => <option value={n}>{gbp(n)}</option>)}
           </select>
         </div>
-        <div class="filters__field">
+        <div class="lle-filters__field">
           <label for="f-max">Max rent <span>(pcm)</span></label>
           <select data-custom-select id="f-max" name="max_price">
             <option value="">No max</option>
             {rentSteps.map((n) => <option value={n}>{gbp(n)}</option>)}
           </select>
         </div>
-        <div class="filters__field">
+        <div class="lle-filters__field">
           <label for="f-beds">Bedrooms</label>
           <select data-custom-select id="f-beds" name="bedrooms">
             <option value="">Any</option>
             {[1, 2, 3, 4].map((n) => <option value={n}>{n}+</option>)}
           </select>
         </div>
-        <div class="filters__field">
+        <div class="lle-filters__field">
           <label for="f-type">Type</label>
           <select data-custom-select id="f-type" name="type">
             <option value="">Any</option>
             {types.map((t) => <option value={t}>{typeLabel[t]}</option>)}
           </select>
         </div>
-        <button class="btn btn--gold filters__submit" type="submit">Search</button>
+        <button class="lle-btn lle-btn--gold lle-filters__submit" type="submit">Search</button>
       </form>
 
-      <div class="results-bar">
-        <p class="results-bar__count" aria-live="polite" data-count>{listings.length} homes</p>
-        <div class="results-bar__tools">
-          <label class="check" for="f-hide-let">
+      <div class="lle-results-bar">
+        <p class="lle-results-bar__count" aria-live="polite" data-count>{listings.length} homes</p>
+        <div class="lle-results-bar__tools">
+          <label class="lle-check" for="f-hide-let">
             <input id="f-hide-let" type="checkbox" name="hide_let" value="1" data-hide-let>
             Hide let agreed
           </label>
-          <div class="sort">
+          <div class="lle-sort">
             <label for="f-sort">Sort</label>
             <select id="f-sort" name="sort" data-sort data-custom-select="compact">
               <option value="newest">Newest</option>
@@ -113,21 +113,21 @@ const townList = towns.length > 1
         </div>
       </div>
 
-      <h2 class="sr-only">Homes to rent</h2>
-      <ul class="results" role="list" data-results>
+      <h2 class="lle-sr-only">Homes to rent</h2>
+      <ul class="lle-results" role="list" data-results>
         {listings.map((l) => <PropertyCard listing={l} />)}
       </ul>
 
-      <div class="results-empty" data-empty hidden>
+      <div class="lle-results-empty" data-empty hidden>
         <p>No homes match those filters right now.</p>
-        <button class="text-link text-link--dark" type="button" data-clear>Clear filters</button>
+        <button class="lle-text-link lle-text-link--dark" type="button" data-clear>Clear filters</button>
       </div>
     </div>
   </section>
 
   <CtaBand title="Can’t see the right home?">
     <p>Tell us what you’re looking for and we’ll let you know as soon as something comes up, often before it’s advertised.</p>
-    <a class="btn btn--gold" href={`${contactHref}?enquiry=tenant`}>Tell us what you need</a>
+    <a class="lle-btn lle-btn--gold" href={`${contactHref}?enquiry=tenant`}>Tell us what you need</a>
   </CtaBand>
 </Base>
 

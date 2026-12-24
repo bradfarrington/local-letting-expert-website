@@ -15,11 +15,11 @@ const { title, description, heading, lede, updated } = Astro.props;
 ---
 <Base title={title} description={description}>
   <PageHeader slot="header" title={heading} lede={lede} />
-  <article class="prose-section">
-    <div class="wrap">
-      <div class="prose">
+  <article class="lle-prose-section">
+    <div class="lle-wrap">
+      <div class="lle-prose">
         <slot />
-        {updated && <p class="prose__updated">Last updated {updated}.</p>}
+        {updated && <p class="lle-prose__updated">Last updated {updated}.</p>}
       </div>
     </div>
   </article>
